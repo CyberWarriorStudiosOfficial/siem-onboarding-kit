@@ -2,7 +2,8 @@
 
 Import a statement of work, pick a SIEM, and get the project documents as Word files.
 
-- **SIEMs:** Google SecOps, Palo Alto Cortex XSIAM, Splunk and Microsoft Sentinel
+- **SIEMs:** Google SecOps, Palo Alto Cortex XSIAM, Splunk Cloud Platform and Microsoft Sentinel, all as cloud services
+- **Recommendations:** architecture diagram, gap assessment, 44 detection rules, 9 health alarms, logging and playbook practices
 - **Log sources:** 50, in `data/sources.json`
 - **Client folders:** each project can be saved to a private GitHub repository
 
@@ -50,6 +51,7 @@ clients/<client>/<project reference>/
   00 SOW original.docx
   01 INTERNAL SOW review DRAFT.docx
   ...
+  Architecture diagram.png
   Log source tracker.csv
   project.json
 ```
@@ -69,6 +71,10 @@ The **SOW findings** section lists every problem found in the SOW. Set a status,
 
 Answers are saved with the client folder. They do not edit the original SOW file.
 
+## Add the SIEM logos
+
+The architecture diagram shows the SIEM’s logo in the center. Vendor logos are trademarks, so they are not included, and the product name appears until you add one. Save each official file in `logos/` using the names in `logos/README.md`. To try a logo in your own browser only, open **Architecture** and select **Choose logo**.
+
 ## Try the demo
 
 Import `sample/demo-sow.docx`. The client is invented, and the SOW contains deliberate mistakes for the review to find.
@@ -79,6 +85,9 @@ Import `sample/demo-sow.docx`. The client is invented, and the SOW contains deli
 |---|---|
 | `data/sources.json` | Log sources: matching keywords, client steps, permissions, and the label in each SIEM |
 | `data/vendors.json` | SIEM names, deployment choices and SOW wording |
+| `data/guidance.json` | Detection rules, health alarms, log areas, playbooks, logging practices and references |
+| `js/guide.js` | Matches that guidance to the sources in scope |
+| `js/arch.js` | Architecture diagram and logos |
 | `js/packs.js` | Splunk and Sentinel build guides and searches |
 | `js/docs.js` | Google SecOps and XSIAM build guides, and the shared documents |
 | `js/sow.js` | SOW reading and review rules |

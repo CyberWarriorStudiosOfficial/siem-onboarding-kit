@@ -1,0 +1,2199 @@
+{
+ "version": 1,
+ "reviewed": "2026-12-27",
+ "attack": "20.2",
+ "tactics": [
+  [
+   "initial-access",
+   "Initial Access"
+  ],
+  [
+   "execution",
+   "Execution"
+  ],
+  [
+   "persistence",
+   "Persistence"
+  ],
+  [
+   "privilege-escalation",
+   "Privilege Escalation"
+  ],
+  [
+   "stealth",
+   "Stealth"
+  ],
+  [
+   "defense-impairment",
+   "Defense Impairment"
+  ],
+  [
+   "credential-access",
+   "Credential Access"
+  ],
+  [
+   "discovery",
+   "Discovery"
+  ],
+  [
+   "lateral-movement",
+   "Lateral Movement"
+  ],
+  [
+   "collection",
+   "Collection"
+  ],
+  [
+   "command-and-control",
+   "Command and Control"
+  ],
+  [
+   "exfiltration",
+   "Exfiltration"
+  ],
+  [
+   "impact",
+   "Impact"
+  ]
+ ],
+ "techniques": {
+  "T1110.003": {
+   "name": "Password Spraying",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1621": {
+   "name": "Multi-Factor Authentication Request Generation",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1078.004": {
+   "name": "Cloud Accounts",
+   "tactics": [
+    "stealth",
+    "persistence",
+    "privilege-escalation",
+    "initial-access"
+   ]
+  },
+  "T1098.003": {
+   "name": "Additional Cloud Roles",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ]
+  },
+  "T1098.001": {
+   "name": "Additional Cloud Credentials",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ]
+  },
+  "T1528": {
+   "name": "Steal Application Access Token",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1556.006": {
+   "name": "Multi-Factor Authentication",
+   "tactics": [
+    "defense-impairment",
+    "persistence",
+    "credential-access"
+   ]
+  },
+  "T1558.003": {
+   "name": "Kerberoasting",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1003.006": {
+   "name": "DCSync",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1098.007": {
+   "name": "Additional Local or Domain Groups",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ]
+  },
+  "T1685.005": {
+   "name": "Clear Windows Event Logs",
+   "tactics": [
+    "defense-impairment"
+   ]
+  },
+  "T1484.001": {
+   "name": "Group Policy Modification",
+   "tactics": [
+    "defense-impairment",
+    "privilege-escalation"
+   ]
+  },
+  "T1543.003": {
+   "name": "Windows Service",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ]
+  },
+  "T1021.002": {
+   "name": "SMB/Windows Admin Shares",
+   "tactics": [
+    "lateral-movement"
+   ]
+  },
+  "T1003.001": {
+   "name": "LSASS Memory",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1059.001": {
+   "name": "PowerShell",
+   "tactics": [
+    "execution"
+   ]
+  },
+  "T1685": {
+   "name": "Disable or Modify Tools",
+   "tactics": [
+    "defense-impairment"
+   ]
+  },
+  "T1490": {
+   "name": "Inhibit System Recovery",
+   "tactics": [
+    "impact"
+   ]
+  },
+  "T1486": {
+   "name": "Data Encrypted for Impact",
+   "tactics": [
+    "impact"
+   ]
+  },
+  "T1204.002": {
+   "name": "Malicious File",
+   "tactics": [
+    "execution"
+   ]
+  },
+  "T1566.001": {
+   "name": "Spearphishing Attachment",
+   "tactics": [
+    "initial-access"
+   ]
+  },
+  "T1110": {
+   "name": "Brute Force",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1021.004": {
+   "name": "SSH",
+   "tactics": [
+    "lateral-movement"
+   ]
+  },
+  "T1098.004": {
+   "name": "SSH Authorized Keys",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ]
+  },
+  "T1548.003": {
+   "name": "Sudo and Sudo Caching",
+   "tactics": [
+    "privilege-escalation"
+   ]
+  },
+  "T1555": {
+   "name": "Credentials from Password Stores",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1078.002": {
+   "name": "Domain Accounts",
+   "tactics": [
+    "stealth",
+    "persistence",
+    "privilege-escalation",
+    "initial-access"
+   ]
+  },
+  "T1071.001": {
+   "name": "Web Protocols",
+   "tactics": [
+    "command-and-control"
+   ]
+  },
+  "T1071.004": {
+   "name": "DNS",
+   "tactics": [
+    "command-and-control"
+   ]
+  },
+  "T1686.002": {
+   "name": "Network Device Firewall",
+   "tactics": [
+    "defense-impairment"
+   ]
+  },
+  "T1046": {
+   "name": "Network Service Discovery",
+   "tactics": [
+    "discovery"
+   ]
+  },
+  "T1048": {
+   "name": "Exfiltration Over Alternative Protocol",
+   "tactics": [
+    "exfiltration"
+   ]
+  },
+  "T1133": {
+   "name": "External Remote Services",
+   "tactics": [
+    "persistence",
+    "initial-access"
+   ]
+  },
+  "T1190": {
+   "name": "Exploit Public-Facing Application",
+   "tactics": [
+    "initial-access"
+   ]
+  },
+  "T1505.003": {
+   "name": "Web Shell",
+   "tactics": [
+    "persistence"
+   ]
+  },
+  "T1567.002": {
+   "name": "Exfiltration to Cloud Storage",
+   "tactics": [
+    "exfiltration"
+   ]
+  },
+  "T1685.002": {
+   "name": "Disable or Modify Cloud Log",
+   "tactics": [
+    "defense-impairment"
+   ]
+  },
+  "T1530": {
+   "name": "Data from Cloud Storage",
+   "tactics": [
+    "collection"
+   ]
+  },
+  "T1552.005": {
+   "name": "Cloud Instance Metadata API",
+   "tactics": [
+    "credential-access"
+   ]
+  },
+  "T1496": {
+   "name": "Resource Hijacking",
+   "tactics": [
+    "impact"
+   ]
+  },
+  "T1114.003": {
+   "name": "Email Forwarding Rule",
+   "tactics": [
+    "collection"
+   ]
+  },
+  "T1566.002": {
+   "name": "Spearphishing Link",
+   "tactics": [
+    "initial-access"
+   ]
+  },
+  "T1213": {
+   "name": "Data from Information Repositories",
+   "tactics": [
+    "collection"
+   ]
+  },
+  "T1098": {
+   "name": "Account Manipulation",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ]
+  }
+ },
+ "rules": [
+  {
+   "id": "ID-01",
+   "name": "Password spraying against many accounts",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1110.003"
+   ],
+   "need": [
+    [
+     "entra",
+     "okta",
+     "win",
+     "duo"
+    ]
+   ],
+   "logic": "One address or network fails sign-in to 10 or more accounts within 30 minutes. Raise to critical if any attempt then succeeds.",
+   "tune": "Exclude known VPN and office gateways. Set the count from two weeks of normal failures.",
+   "test": "Fail sign-in to 10 test accounts from one address.",
+   "play": "account"
+  },
+  {
+   "id": "ID-02",
+   "name": "Repeated MFA prompts followed by approval",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1621"
+   ],
+   "need": [
+    [
+     "entra",
+     "okta",
+     "duo"
+    ]
+   ],
+   "logic": "A user receives five or more prompts in 10 minutes and then approves one.",
+   "tune": "Ignore users enrolling a new device that day.",
+   "test": "Deny four prompts, then approve the fifth on a test account.",
+   "play": "account"
+  },
+  {
+   "id": "ID-03",
+   "name": "Sign-in from two distant places",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1078.004"
+   ],
+   "need": [
+    [
+     "entra",
+     "okta"
+    ]
+   ],
+   "logic": "Two successful sign-ins need impossible travel speed, and the second uses a new device.",
+   "tune": "Exclude corporate VPN exits and mobile carriers. Do not alert on location alone.",
+   "test": "Sign in from two test locations.",
+   "play": "account"
+  },
+  {
+   "id": "ID-04",
+   "name": "Administrator role assigned",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1098.003"
+   ],
+   "need": [
+    [
+     "entra",
+     "okta"
+    ]
+   ],
+   "logic": "A user or app gains a privileged role outside an approved change or time-limited elevation.",
+   "tune": "List the approved role managers. Match to change tickets where possible.",
+   "test": "Assign and remove a test role.",
+   "play": "account"
+  },
+  {
+   "id": "ID-05",
+   "name": "New credential or consent added to an application",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1098.001",
+    "T1528"
+   ],
+   "need": [
+    [
+     "entra"
+    ]
+   ],
+   "logic": "A secret or certificate is added to an app, or an app is granted high-risk permissions.",
+   "tune": "Keep a list of deployment accounts that do this normally.",
+   "test": "Add a secret to a test app.",
+   "play": "account"
+  },
+  {
+   "id": "ID-06",
+   "name": "MFA method removed or changed",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1556.006"
+   ],
+   "need": [
+    [
+     "entra",
+     "okta",
+     "duo"
+    ]
+   ],
+   "logic": "A privileged user changes an MFA method, or any user does so within an hour of a risky sign-in.",
+   "tune": "Suppress help desk resets that have a ticket.",
+   "test": "Change the method on a test account.",
+   "play": "account"
+  },
+  {
+   "id": "AD-01",
+   "name": "Kerberos ticket requests that suggest password cracking",
+   "sev": "High",
+   "pri": 2,
+   "tech": [
+    "T1558.003"
+   ],
+   "need": [
+    [
+     "win"
+    ]
+   ],
+   "logic": "One account requests service tickets for many services in a short time, or requests weak encryption.",
+   "tune": "Baseline scanners and service accounts first.",
+   "test": "Request tickets for several test services.",
+   "play": "account"
+  },
+  {
+   "id": "AD-02",
+   "name": "Directory replication from a non-domain controller",
+   "sev": "Critical",
+   "pri": 1,
+   "tech": [
+    "T1003.006"
+   ],
+   "need": [
+    [
+     "win"
+    ]
+   ],
+   "logic": "Replication rights are used by an account or host that is not a domain controller or the directory sync server.",
+   "tune": "List domain controllers and the sync account. Little else should match.",
+   "test": "Use a lab domain only.",
+   "play": "account"
+  },
+  {
+   "id": "AD-03",
+   "name": "Change to a privileged group",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1098.007"
+   ],
+   "need": [
+    [
+     "win"
+    ]
+   ],
+   "logic": "A member is added to Domain Admins, Enterprise Admins, Backup Operators or another protected group.",
+   "tune": "Match to approved changes.",
+   "test": "Add and remove a test account in a monitored test group.",
+   "play": "account"
+  },
+  {
+   "id": "AD-04",
+   "name": "Windows security log cleared",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1685.005"
+   ],
+   "need": [
+    [
+     "win"
+    ]
+   ],
+   "logic": "The Security log is cleared on any server.",
+   "tune": "Almost no false positives. Do not suppress by host.",
+   "test": "Clear the log on a test server.",
+   "play": "endpoint"
+  },
+  {
+   "id": "AD-05",
+   "name": "Group Policy changed",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1484.001"
+   ],
+   "need": [
+    [
+     "win"
+    ]
+   ],
+   "logic": "A Group Policy Object is changed outside the change window, or by a new editor.",
+   "tune": "List policy administrators and change windows.",
+   "test": "Edit an unlinked test policy.",
+   "play": "account"
+  },
+  {
+   "id": "AD-06",
+   "name": "Service installed remotely on a server",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1543.003",
+    "T1021.002"
+   ],
+   "need": [
+    [
+     "win"
+    ]
+   ],
+   "logic": "A new service is created from a network sign-in, with a random name or unusual path.",
+   "tune": "Exclude software deployment and monitoring tools.",
+   "test": "Install a test service remotely.",
+   "play": "endpoint"
+  },
+  {
+   "id": "EP-01",
+   "name": "Credential theft from memory",
+   "sev": "Critical",
+   "pri": 1,
+   "tech": [
+    "T1003.001"
+   ],
+   "need": [
+    [
+     "crowd",
+     "mde",
+     "s1",
+     "win"
+    ]
+   ],
+   "logic": "A process other than approved security tools reads the memory of the Windows sign-in process.",
+   "tune": "Exclude the endpoint agent and backup tools by signed path.",
+   "test": "Use the EDR vendor’s safe test.",
+   "play": "endpoint"
+  },
+  {
+   "id": "EP-02",
+   "name": "Hidden or encoded PowerShell",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1059.001"
+   ],
+   "need": [
+    [
+     "crowd",
+     "mde",
+     "s1",
+     "win"
+    ]
+   ],
+   "logic": "PowerShell runs with encoded commands, hidden windows or a download from the internet.",
+   "tune": "Exclude signed management scripts by path and parent process.",
+   "test": "Run a harmless encoded command.",
+   "play": "endpoint"
+  },
+  {
+   "id": "EP-03",
+   "name": "Security tool stopped or changed",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1685"
+   ],
+   "need": [
+    [
+     "crowd",
+     "mde",
+     "s1",
+     "win"
+    ]
+   ],
+   "logic": "Endpoint protection is stopped, uninstalled or given a broad exclusion.",
+   "tune": "Match to approved upgrades.",
+   "test": "Request an uninstall on a test host.",
+   "play": "endpoint"
+  },
+  {
+   "id": "EP-04",
+   "name": "Ransomware preparation",
+   "sev": "Critical",
+   "pri": 1,
+   "tech": [
+    "T1490",
+    "T1486"
+   ],
+   "need": [
+    [
+     "crowd",
+     "mde",
+     "s1",
+     "win"
+    ]
+   ],
+   "logic": "Shadow copies or backups are deleted, or many files change extension on one host in minutes.",
+   "tune": "Exclude backup software by signed path.",
+   "test": "Delete a shadow copy on a test host.",
+   "play": "endpoint"
+  },
+  {
+   "id": "EP-05",
+   "name": "High-severity endpoint alert on a critical system",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1204.002"
+   ],
+   "need": [
+    [
+     "crowd",
+     "mde",
+     "s1"
+    ]
+   ],
+   "logic": "Any high or critical endpoint alert on a domain controller, server or executive device.",
+   "tune": "Keep the critical asset list current. Pass the vendor’s verdict through unchanged.",
+   "test": "Use the EDR vendor’s test detection.",
+   "play": "endpoint"
+  },
+  {
+   "id": "EP-06",
+   "name": "Office document starts a script or shell",
+   "sev": "High",
+   "pri": 2,
+   "tech": [
+    "T1204.002",
+    "T1566.001"
+   ],
+   "need": [
+    [
+     "crowd",
+     "mde",
+     "s1",
+     "win"
+    ]
+   ],
+   "logic": "Word, Excel, Outlook or a PDF reader starts PowerShell, a command shell or a script host.",
+   "tune": "Exclude known add-ins.",
+   "test": "Run a harmless macro on a test host.",
+   "play": "phishing"
+  },
+  {
+   "id": "LX-01",
+   "name": "SSH brute force followed by success",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1110",
+    "T1021.004"
+   ],
+   "need": [
+    [
+     "linux"
+    ]
+   ],
+   "logic": "20 or more failures from one address, then a success within an hour.",
+   "tune": "Exclude scanners. Use a lower count for internet-facing hosts.",
+   "test": "Repeat failures, then sign in to a test host.",
+   "play": "account"
+  },
+  {
+   "id": "LX-02",
+   "name": "SSH keys or sudo rules changed",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1098.004",
+    "T1548.003"
+   ],
+   "need": [
+    [
+     "linux",
+     "crowd",
+     "s1"
+    ]
+   ],
+   "logic": "An authorized_keys or sudoers file changes outside configuration management.",
+   "tune": "Exclude the configuration tool’s account.",
+   "test": "Add a key on a test host.",
+   "play": "endpoint"
+  },
+  {
+   "id": "PA-01",
+   "name": "Unusual privileged password retrieval",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1555"
+   ],
+   "need": [
+    [
+     "cyberark"
+    ]
+   ],
+   "logic": "A user retrieves far more passwords than normal, or retrieves them outside working hours.",
+   "tune": "Baseline each user for two weeks.",
+   "test": "Retrieve several test accounts in a row.",
+   "play": "vault"
+  },
+  {
+   "id": "PA-02",
+   "name": "Privileged sign-in that bypassed the vault",
+   "sev": "High",
+   "pri": 2,
+   "tech": [
+    "T1078.002"
+   ],
+   "need": [
+    [
+     "cyberark"
+    ],
+    [
+     "win",
+     "linux"
+    ]
+   ],
+   "logic": "A vaulted account signs in to a server with no matching retrieval in the previous hour.",
+   "tune": "Exclude break-glass tests and service accounts.",
+   "test": "Sign in with a vaulted test account without checking it out.",
+   "play": "vault"
+  },
+  {
+   "id": "NW-01",
+   "name": "Allowed connection to a known malicious address",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1071.001"
+   ],
+   "need": [
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki",
+     "zia",
+     "netskope",
+     "infoblox",
+     "umbrella",
+     "corelight"
+    ]
+   ],
+   "logic": "An internal host completes a connection to an address or domain on a high-confidence threat list.",
+   "tune": "Alert on allowed traffic only. Expire old indicators.",
+   "test": "Add a harmless test address to the list.",
+   "play": "block"
+  },
+  {
+   "id": "NW-02",
+   "name": "Regular beaconing to a rare destination",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1071.001"
+   ],
+   "need": [
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki",
+     "zia",
+     "netskope"
+    ]
+   ],
+   "logic": "A host contacts a rarely seen destination at regular intervals for several hours.",
+   "tune": "Exclude update services and monitoring agents.",
+   "test": "Schedule a request to a test site every minute.",
+   "play": "block"
+  },
+  {
+   "id": "NW-03",
+   "name": "DNS tunneling",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1071.004"
+   ],
+   "need": [
+    [
+     "infoblox",
+     "umbrella",
+     "corelight"
+    ]
+   ],
+   "logic": "A host sends many long or random-looking queries to one domain.",
+   "tune": "Exclude security products and content networks that use long names.",
+   "test": "Send generated queries to a test domain.",
+   "play": "block"
+  },
+  {
+   "id": "NW-04",
+   "name": "Firewall rule or administrator change",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1686.002"
+   ],
+   "need": [
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki"
+    ]
+   ],
+   "logic": "A rule, NAT or administrator account changes outside the change window, or from a new address.",
+   "tune": "Match to change tickets.",
+   "test": "Add and remove a disabled rule.",
+   "play": "block"
+  },
+  {
+   "id": "NW-05",
+   "name": "Internal network scanning",
+   "sev": "Medium",
+   "pri": 3,
+   "tech": [
+    "T1046"
+   ],
+   "need": [
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki",
+     "corelight",
+     "vpc"
+    ]
+   ],
+   "logic": "One internal host contacts 50 or more hosts or ports in five minutes.",
+   "tune": "Exclude vulnerability scanners and monitoring servers.",
+   "test": "Scan a test subnet.",
+   "play": "endpoint"
+  },
+  {
+   "id": "NW-06",
+   "name": "Large or unusual outbound transfer",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1048"
+   ],
+   "need": [
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki",
+     "zia",
+     "netskope",
+     "vpc",
+     "corelight"
+    ]
+   ],
+   "logic": "A host sends far more data out than its own baseline, especially to a new destination.",
+   "tune": "Exclude backup and replication targets.",
+   "test": "Upload a large test file to a test site.",
+   "play": "exfil"
+  },
+  {
+   "id": "NW-07",
+   "name": "VPN sign-in from a new country or device",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1133"
+   ],
+   "need": [
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki"
+    ],
+    [
+     "entra",
+     "okta",
+     "duo",
+     "win"
+    ]
+   ],
+   "logic": "A VPN session starts from a country or device not seen for that user in 90 days.",
+   "tune": "Handle planned travel through a short-term list.",
+   "test": "Connect from a test location.",
+   "play": "account"
+  },
+  {
+   "id": "WB-01",
+   "name": "Web attack that got through",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1190"
+   ],
+   "need": [
+    [
+     "cloudflare",
+     "f5",
+     "netscaler",
+     "web",
+     "iis"
+    ]
+   ],
+   "logic": "An attack pattern is followed by a successful response, or a blocked source then gets one through.",
+   "tune": "Exclude approved penetration test addresses.",
+   "test": "Send a harmless test pattern to a test site.",
+   "play": "block"
+  },
+  {
+   "id": "WB-02",
+   "name": "Web shell activity",
+   "sev": "Critical",
+   "pri": 2,
+   "tech": [
+    "T1505.003"
+   ],
+   "need": [
+    [
+     "iis",
+     "web",
+     "crowd",
+     "mde",
+     "s1"
+    ]
+   ],
+   "logic": "A web server process starts a shell, or a new script file gets requests from one address only.",
+   "tune": "Exclude deployment tools.",
+   "test": "Run a harmless command from a test page in a lab.",
+   "play": "endpoint"
+  },
+  {
+   "id": "WB-03",
+   "name": "Upload to personal cloud storage",
+   "sev": "Medium",
+   "pri": 3,
+   "tech": [
+    "T1567.002"
+   ],
+   "need": [
+    [
+     "zia",
+     "netskope"
+    ]
+   ],
+   "logic": "A user uploads an unusual volume to storage the company does not manage.",
+   "tune": "List approved services.",
+   "test": "Upload a test file to an unapproved service.",
+   "play": "exfil"
+  },
+  {
+   "id": "CL-01",
+   "name": "Cloud audit logging turned off",
+   "sev": "Critical",
+   "pri": 1,
+   "tech": [
+    "T1685.002"
+   ],
+   "need": [
+    [
+     "aws",
+     "azure",
+     "gcp"
+    ]
+   ],
+   "logic": "A trail, diagnostic setting or log sink is stopped, deleted or narrowed.",
+   "tune": "Almost no false positives. Alert every time.",
+   "test": "Stop logging in a test account.",
+   "play": "cloud"
+  },
+  {
+   "id": "CL-02",
+   "name": "Cloud permission escalation",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1098.003"
+   ],
+   "need": [
+    [
+     "aws",
+     "azure",
+     "gcp"
+    ]
+   ],
+   "logic": "An identity attaches an administrator policy or role to itself or to a new identity.",
+   "tune": "Exclude the infrastructure pipeline’s role.",
+   "test": "Attach an administrator policy to a test role.",
+   "play": "cloud"
+  },
+  {
+   "id": "CL-03",
+   "name": "Root or emergency account used",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1078.004"
+   ],
+   "need": [
+    [
+     "aws",
+     "azure",
+     "gcp"
+    ]
+   ],
+   "logic": "The cloud root user or an emergency account signs in or creates a key.",
+   "tune": "Allow scheduled tests with a ticket.",
+   "test": "Run a planned emergency account test.",
+   "play": "cloud"
+  },
+  {
+   "id": "CL-04",
+   "name": "Cloud storage opened to the public",
+   "sev": "High",
+   "pri": 2,
+   "tech": [
+    "T1530"
+   ],
+   "need": [
+    [
+     "aws",
+     "azure",
+     "gcp"
+    ]
+   ],
+   "logic": "A bucket or container is made public, or public access blocking is removed.",
+   "tune": "List approved public sites.",
+   "test": "Change a test bucket.",
+   "play": "cloud"
+  },
+  {
+   "id": "CL-05",
+   "name": "High-severity cloud threat finding",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1552.005",
+    "T1496"
+   ],
+   "need": [
+    [
+     "guard"
+    ]
+   ],
+   "logic": "GuardDuty reports a high-severity finding.",
+   "tune": "Suppress approved test accounts only.",
+   "test": "Generate sample findings.",
+   "play": "cloud"
+  },
+  {
+   "id": "EM-01",
+   "name": "Mailbox rule forwards mail outside",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1114.003"
+   ],
+   "need": [
+    [
+     "m365",
+     "gws"
+    ]
+   ],
+   "logic": "A rule or setting forwards mail to an outside address, or hides messages.",
+   "tune": "List approved shared mailboxes.",
+   "test": "Create a rule on a test mailbox.",
+   "play": "account"
+  },
+  {
+   "id": "EM-02",
+   "name": "Phishing click followed by a risky sign-in",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1566.002"
+   ],
+   "need": [
+    [
+     "proof",
+     "mimecast"
+    ],
+    [
+     "entra",
+     "okta"
+    ]
+   ],
+   "logic": "A user clicks a link later rated malicious, then signs in from a new address or device within 24 hours.",
+   "tune": "Exclude phishing simulation campaigns.",
+   "test": "Use a phishing simulation and a test account.",
+   "play": "phishing"
+  },
+  {
+   "id": "EM-03",
+   "name": "Mass file download or sharing",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1213",
+    "T1530"
+   ],
+   "need": [
+    [
+     "m365",
+     "gws",
+     "box"
+    ]
+   ],
+   "logic": "A user downloads or shares far more files than normal, or does so shortly before leaving.",
+   "tune": "Exclude sync clients on their first run.",
+   "test": "Download many test files.",
+   "play": "exfil"
+  },
+  {
+   "id": "SA-01",
+   "name": "Bulk export or permission change in a business application",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1213"
+   ],
+   "need": [
+    [
+     "sf",
+     "snow",
+     "atlassian",
+     "github",
+     "slack"
+    ]
+   ],
+   "logic": "A user exports a large report or data set, or gains an administrator permission.",
+   "tune": "List reporting accounts and administrators.",
+   "test": "Run a large test export.",
+   "play": "exfil"
+  },
+  {
+   "id": "DB-01",
+   "name": "Database permission change or repeated failed sign-in",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1110",
+    "T1098"
+   ],
+   "need": [
+    [
+     "mssql",
+     "snowflake"
+    ]
+   ],
+   "logic": "A login gains an administrator role, or one source fails sign-in many times.",
+   "tune": "Exclude deployment accounts.",
+   "test": "Grant a role to a test login.",
+   "play": "account"
+  },
+  {
+   "id": "VM-01",
+   "name": "Hypervisor access or mass virtual machine change",
+   "sev": "Critical",
+   "pri": 1,
+   "tech": [
+    "T1021.004",
+    "T1486"
+   ],
+   "need": [
+    [
+     "esxi",
+     "vcenter"
+    ]
+   ],
+   "logic": "SSH is enabled on a host, root signs in directly, or many virtual machines stop within minutes.",
+   "tune": "Match to maintenance windows.",
+   "test": "Enable SSH on a test host.",
+   "play": "endpoint"
+  },
+  {
+   "id": "VU-01",
+   "name": "Attack against a system known to be vulnerable",
+   "sev": "High",
+   "pri": 2,
+   "tech": [
+    "T1190"
+   ],
+   "need": [
+    [
+     "tenable"
+    ],
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki",
+     "crowd",
+     "mde",
+     "s1",
+     "cloudflare",
+     "f5"
+    ]
+   ],
+   "logic": "An exploit attempt targets a system with a matching unpatched critical vulnerability.",
+   "tune": "Needs matching asset names. Refresh scan data weekly.",
+   "test": "Match a test event to a test asset.",
+   "play": "block"
+  }
+ ],
+ "health": [
+  [
+   "Log source silent",
+   "High",
+   "No events from a source for longer than its normal quiet period.",
+   "4 hours for most sources, 1 hour for identity, endpoint and firewalls, 24 hours for low-volume applications"
+  ],
+  [
+   "Collector or agent down",
+   "High",
+   "A collector or agent stops reporting.",
+   "15 minutes for collectors, 24 hours for a single agent"
+  ],
+  [
+   "Parsing failure",
+   "Medium",
+   "Unparsed or failed events exceed the agreed limit.",
+   "2% of a source’s events over 24 hours"
+  ],
+  [
+   "Volume change",
+   "Medium",
+   "A source’s daily volume rises or falls sharply.",
+   "More than 50% from its four-week average"
+  ],
+  [
+   "Late events",
+   "Medium",
+   "Events arrive long after they happened.",
+   "More than 15 minutes for priority sources"
+  ],
+  [
+   "Clock error",
+   "Medium",
+   "Event time is ahead of, or well behind, arrival time.",
+   "More than 5 minutes"
+  ],
+  [
+   "Credential about to expire",
+   "Medium",
+   "A connector secret or certificate nears its end date.",
+   "30, 14 and 3 days before"
+  ],
+  [
+   "License or budget use",
+   "Medium",
+   "Daily ingestion approaches the purchased amount.",
+   "80% and 95%"
+  ],
+  [
+   "SIEM administrator change",
+   "High",
+   "A user, role, rule, exclusion or retention setting changes.",
+   "Every change"
+  ]
+ ],
+ "areas": [
+  {
+   "rank": "1",
+   "name": "Endpoint detection and response",
+   "mods": [
+    "crowd",
+    "mde",
+    "s1"
+   ],
+   "why": "Shows what ran on a device. Without it, malware and hands-on attackers are mostly invisible.",
+   "fix": "Connect the EDR platform. If there is none, treat it as the first purchase."
+  },
+  {
+   "rank": "2",
+   "name": "Firewalls and VPN",
+   "mods": [
+    "panw",
+    "forti",
+    "asa",
+    "ftd",
+    "checkpoint",
+    "srx",
+    "sonic",
+    "meraki"
+   ],
+   "why": "Shows traffic in and out, and remote access.",
+   "fix": "Send traffic, threat, VPN and administrator logs from every internet-facing firewall."
+  },
+  {
+   "rank": "2",
+   "name": "Web proxy or secure web gateway",
+   "mods": [
+    "zia",
+    "netskope",
+    "umbrella"
+   ],
+   "why": "Shows downloads, uploads and command channels hidden in web traffic.",
+   "fix": "Connect the web gateway, or enable URL logging on the firewalls."
+  },
+  {
+   "rank": "2",
+   "name": "Routers, switches and network access control",
+   "mods": [
+    "ios",
+    "meraki",
+    "ise",
+    "clearpass"
+   ],
+   "why": "Shows device administration and unknown devices joining the network.",
+   "fix": "Start with administrator sign-ins and configuration changes."
+  },
+  {
+   "rank": "2",
+   "name": "Email security",
+   "mods": [
+    "proof",
+    "mimecast"
+   ],
+   "why": "Phishing is a common way in, and mail logs show who received and clicked.",
+   "fix": "Connect the mail gateway, or use Microsoft 365 or Google Workspace mail events as a minimum."
+  },
+  {
+   "rank": "3, 4",
+   "name": "Domain controllers and Active Directory",
+   "mods": "DC",
+   "why": "Shows credential theft, privilege changes and movement between systems.",
+   "fix": "Collect from every domain controller, with the audit policy in the Windows instructions."
+  },
+  {
+   "rank": "5",
+   "name": "Windows servers and workstations",
+   "mods": "WIN",
+   "why": "Shows sign-ins, services and scripts on ordinary machines.",
+   "fix": "Start with servers. Rely on EDR for workstations if volume is a concern."
+  },
+  {
+   "rank": "6",
+   "name": "Virtualization",
+   "mods": [
+    "esxi",
+    "vcenter"
+   ],
+   "why": "One compromised host can encrypt every virtual machine on it.",
+   "fix": "Collect ESXi and vCenter logs."
+  },
+  {
+   "rank": "7",
+   "name": "Operational technology",
+   "mods": [],
+   "why": "Safety and production systems need separate handling.",
+   "fix": "ASK"
+  },
+  {
+   "rank": "8",
+   "name": "Cloud platforms",
+   "mods": [
+    "aws",
+    "azure",
+    "gcp"
+   ],
+   "why": "Shows identity, network and data changes that never touch the office network.",
+   "fix": "Collect audit logs from every account, subscription and project."
+  },
+  {
+   "rank": "8",
+   "name": "Cloud network flow and threat findings",
+   "mods": [
+    "vpc",
+    "guard"
+   ],
+   "why": "Adds network evidence and ready-made findings to audit logs.",
+   "fix": "Add flow logs for production networks and turn on the provider’s threat detection."
+  },
+  {
+   "rank": "9",
+   "name": "Containers and Kubernetes",
+   "mods": [],
+   "why": "Short-lived workloads leave no evidence once removed.",
+   "fix": "ASK"
+  },
+  {
+   "rank": "10",
+   "name": "Databases",
+   "mods": [
+    "mssql",
+    "snowflake"
+   ],
+   "why": "Shows direct access to the most sensitive data.",
+   "fix": "Start with sign-ins and permission changes on systems that hold regulated data."
+  },
+  {
+   "rank": "11",
+   "name": "Mobile device management",
+   "mods": [],
+   "why": "Shows lost, unmanaged or altered devices.",
+   "fix": "ASK"
+  },
+  {
+   "rank": "12",
+   "name": "DNS",
+   "mods": [
+    "infoblox",
+    "umbrella",
+    "corelight"
+   ],
+   "why": "Shows contact with malicious domains, often earlier than other logs.",
+   "fix": "Collect queries with the client address."
+  },
+  {
+   "rank": "13",
+   "name": "Linux servers",
+   "mods": [
+    "linux"
+   ],
+   "why": "Shows remote access and privilege use on servers that often run critical applications.",
+   "fix": "Collect authentication and audit logs."
+  },
+  {
+   "rank": "14",
+   "name": "macOS devices",
+   "mods": "MAC",
+   "why": "Often missed when logging is designed around Windows.",
+   "fix": "ASK"
+  },
+  {
+   "rank": "+",
+   "name": "Identity provider and MFA",
+   "mods": [
+    "entra",
+    "okta",
+    "duo"
+   ],
+   "why": "Most cloud attacks start with a valid sign-in.",
+   "fix": "Connect the identity provider and MFA logs before anything else in the cloud."
+  },
+  {
+   "rank": "+",
+   "name": "Privileged access management",
+   "mods": [
+    "cyberark"
+   ],
+   "why": "Shows use of the accounts that can do the most damage.",
+   "fix": "Collect vault retrievals, sessions and administrator actions."
+  },
+  {
+   "rank": "+",
+   "name": "Email and collaboration platform",
+   "mods": [
+    "m365",
+    "gws"
+   ],
+   "why": "Shows mailbox rules, file sharing and administrator changes.",
+   "fix": "Turn on unified auditing and connect it."
+  },
+  {
+   "rank": "+",
+   "name": "Internet-facing web applications",
+   "mods": [
+    "cloudflare",
+    "f5",
+    "netscaler",
+    "web",
+    "iis"
+   ],
+   "why": "Public applications are attacked constantly.",
+   "fix": "Collect web firewall and server logs for every public site."
+  },
+  {
+   "rank": "+",
+   "name": "Vulnerability data",
+   "mods": [
+    "tenable"
+   ],
+   "why": "Tells analysts whether an attack could have worked.",
+   "fix": "Send weekly scan results with asset names."
+  },
+  {
+   "rank": "+",
+   "name": "Business applications",
+   "mods": [
+    "sf",
+    "snow",
+    "atlassian",
+    "github",
+    "slack",
+    "box"
+   ],
+   "why": "Shows misuse of customer, code or company data.",
+   "fix": "Start with applications that hold regulated or customer data."
+  }
+ ],
+ "playbooks": [
+  {
+   "id": "phishing",
+   "name": "Phishing report or malicious email",
+   "match": "phish",
+   "when": [
+    "A user reports an email, or the mail gateway rates a delivered message as malicious."
+   ],
+   "need": [
+    [
+     "proof",
+     "mimecast",
+     "m365",
+     "gws"
+    ]
+   ],
+   "steps": [
+    [
+     "Collect",
+     "Pull the message, sender, links, attachments and every recipient.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Look up links, files and sender in threat intelligence. Find who clicked and whether they signed in afterward.",
+     "Automatic"
+    ],
+    [
+     "Decide",
+     "Close if clean, and thank the reporter. Continue if malicious or uncertain.",
+     "Analyst"
+    ],
+    [
+     "Contain",
+     "Remove the message from all mailboxes and block the sender, link and file.",
+     "Approval"
+    ],
+    [
+     "Contain",
+     "For anyone who entered a password, run the account compromise playbook.",
+     "Approval"
+    ],
+    [
+     "Recover",
+     "Confirm the message is gone and tell the affected users.",
+     "Analyst"
+    ],
+    [
+     "Learn",
+     "Add the indicators to detections. Record time from report to removal.",
+     "Automatic"
+    ]
+   ]
+  },
+  {
+   "id": "endpoint",
+   "name": "Compromised endpoint or ransomware",
+   "match": "isolat|malware|ransom|endpoint",
+   "when": [
+    "A high-severity endpoint alert, credential theft or mass file change."
+   ],
+   "need": [
+    [
+     "crowd",
+     "mde",
+     "s1"
+    ]
+   ],
+   "steps": [
+    [
+     "Collect",
+     "Get the process tree, user, network connections and how critical the device is.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Search every other device for the same file, command or destination.",
+     "Automatic"
+    ],
+    [
+     "Decide",
+     "Confirm with the analyst. For active encryption, use the pre-approved isolation list.",
+     "Analyst"
+    ],
+    [
+     "Contain",
+     "Isolate the device from the network. Never isolate domain controllers or production servers without named approval.",
+     "Approval"
+    ],
+    [
+     "Contain",
+     "Disable the user’s sessions if credentials may be stolen.",
+     "Approval"
+    ],
+    [
+     "Recover",
+     "Keep evidence, rebuild or clean the device, then release it from isolation.",
+     "Analyst"
+    ],
+    [
+     "Learn",
+     "Record the entry point and time to isolate. Close the gap that allowed it.",
+     "Analyst"
+    ]
+   ]
+  },
+  {
+   "id": "account",
+   "name": "Compromised account",
+   "match": "lockout|revoc|account|session",
+   "when": [
+    "A risky sign-in, MFA abuse, new privilege or suspicious mailbox rule."
+   ],
+   "need": [
+    [
+     "entra",
+     "okta",
+     "win"
+    ]
+   ],
+   "steps": [
+    [
+     "Collect",
+     "Get recent sign-ins, devices, role changes, new MFA methods, app consents and mailbox rules.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Contact the user through a known phone number, not email or chat.",
+     "Analyst"
+    ],
+    [
+     "Decide",
+     "Confirm whether the activity was theirs.",
+     "Analyst"
+    ],
+    [
+     "Contain",
+     "Revoke sessions, then reset the password. A reset alone may leave the attacker signed in.",
+     "Approval"
+    ],
+    [
+     "Contain",
+     "Remove unknown MFA methods, app consents and forwarding rules.",
+     "Approval"
+    ],
+    [
+     "Recover",
+     "Restore access with a fresh MFA enrollment, and watch the account for 14 days.",
+     "Analyst"
+    ],
+    [
+     "Learn",
+     "Search for the same source against other accounts.",
+     "Automatic"
+    ]
+   ]
+  },
+  {
+   "id": "block",
+   "name": "Malicious address or domain",
+   "match": "block|malicious ip|address",
+   "when": [
+    "An allowed connection to a known bad destination, or repeated attacks from one source."
+   ],
+   "need": [
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki",
+     "zia",
+     "netskope",
+     "infoblox",
+     "umbrella",
+     "corelight"
+    ]
+   ],
+   "steps": [
+    [
+     "Collect",
+     "Get reputation, owner, location and every internal host that connected.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Compare with the never-block list: partners, cloud providers, DNS and your own addresses.",
+     "Automatic"
+    ],
+    [
+     "Decide",
+     "Block automatically only for high-confidence indicators that are not on that list.",
+     "Approval"
+    ],
+    [
+     "Contain",
+     "Add it to a dynamic block list with an expiry, such as 30 days. Do not edit firewall policy directly.",
+     "Approval"
+    ],
+    [
+     "Check",
+     "Investigate any internal host that connected.",
+     "Analyst"
+    ],
+    [
+     "Recover",
+     "Remove the block when it expires, or sooner if it breaks something.",
+     "Automatic"
+    ],
+    [
+     "Learn",
+     "Review blocks each month and remove those with no hits.",
+     "Analyst"
+    ]
+   ]
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud privilege or configuration change",
+   "match": "cloud|iam|aws|gcp|azure",
+   "when": [
+    "Logging turned off, an administrator policy attached, a root sign-in or public storage."
+   ],
+   "need": [
+    [
+     "aws",
+     "azure",
+     "gcp",
+     "guard"
+    ]
+   ],
+   "steps": [
+    [
+     "Collect",
+     "Get the identity, source address, change made and the last 24 hours of its activity.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Look for a matching change ticket or pipeline run.",
+     "Automatic"
+    ],
+    [
+     "Decide",
+     "Ask the cloud owner if there is no match.",
+     "Analyst"
+    ],
+    [
+     "Contain",
+     "Restore logging first. Then remove the policy or public access.",
+     "Approval"
+    ],
+    [
+     "Contain",
+     "Disable the key or role session. Check what depends on it first.",
+     "Approval"
+    ],
+    [
+     "Recover",
+     "Rotate exposed keys and check for new users, keys and resources in every region.",
+     "Analyst"
+    ],
+    [
+     "Learn",
+     "Add a preventive control so the change cannot be repeated.",
+     "Analyst"
+    ]
+   ]
+  },
+  {
+   "id": "vault",
+   "name": "Privileged account misuse",
+   "match": "vault|privileged",
+   "when": [
+    "Unusual password retrieval, or a privileged sign-in that bypassed the vault."
+   ],
+   "need": [
+    [
+     "cyberark"
+    ]
+   ],
+   "steps": [
+    [
+     "Collect",
+     "Get retrievals, sessions, target systems and the reason given.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Match them to tickets and the on-call schedule.",
+     "Automatic"
+    ],
+    [
+     "Decide",
+     "Confirm with the user’s manager and the vault owner.",
+     "Analyst"
+    ],
+    [
+     "Contain",
+     "Suspend the vault user and end live sessions.",
+     "Approval"
+    ],
+    [
+     "Contain",
+     "Rotate every password retrieved during the period.",
+     "Approval"
+    ],
+    [
+     "Recover",
+     "Review what was done on each target system.",
+     "Analyst"
+    ],
+    [
+     "Learn",
+     "Tighten approval or dual control for the accounts involved.",
+     "Analyst"
+    ]
+   ]
+  },
+  {
+   "id": "exfil",
+   "name": "Possible data theft",
+   "match": "exfil|data loss|data theft",
+   "when": [
+    "A large upload, mass download or bulk export."
+   ],
+   "need": [
+    [
+     "panw",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki",
+     "zia",
+     "netskope",
+     "m365",
+     "gws",
+     "box",
+     "sf"
+    ]
+   ],
+   "steps": [
+    [
+     "Collect",
+     "Get the files or records, destination, volume and user.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Identify the data type and its owner. Check HR status through an agreed private route.",
+     "Analyst"
+    ],
+    [
+     "Decide",
+     "Involve legal and privacy early if personal or regulated data may be affected. Notification deadlines can apply.",
+     "Analyst"
+    ],
+    [
+     "Contain",
+     "Suspend sharing links, sessions and the transfer route.",
+     "Approval"
+    ],
+    [
+     "Recover",
+     "Preserve evidence and confirm what left.",
+     "Analyst"
+    ],
+    [
+     "Learn",
+     "Adjust access and sharing rules.",
+     "Analyst"
+    ]
+   ]
+  },
+  {
+   "id": "silent",
+   "name": "Log source stopped",
+   "match": "silent|health",
+   "when": [
+    "A priority source or collector has gone quiet."
+   ],
+   "need": [],
+   "steps": [
+    [
+     "Collect",
+     "Find the last event, collector status and other sources on the same path.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Look for planned maintenance or an expired credential.",
+     "Automatic"
+    ],
+    [
+     "Decide",
+     "Treat a sudden stop on a critical system as possible tampering until explained.",
+     "Analyst"
+    ],
+    [
+     "Recover",
+     "Open a ticket with the source owner, restore the feed and fill the gap from local logs.",
+     "Analyst"
+    ],
+    [
+     "Learn",
+     "Record how long the source was blind.",
+     "Automatic"
+    ]
+   ]
+  }
+ ],
+ "logging": [
+  [
+   "Policy",
+   "Have a written logging policy, approved by leadership, that says what is logged, for how long, who watches it and who owns each source."
+  ],
+  [
+   "Purpose",
+   "Send a source to the SIEM only when it supports a detection, an investigation or a legal need. Keep other logs in cheaper storage."
+  ],
+  [
+   "Order",
+   "Connect high-value sources first and confirm they are healthy before adding more."
+  ],
+  [
+   "Content",
+   "Each event should show time, event type, device, user, source and destination address, action, result and a unique ID."
+  ],
+  [
+   "Commands",
+   "Record process creation with command lines, and PowerShell script blocks and modules. Protect these logs, because they can contain secrets."
+  ],
+  [
+   "Cloud",
+   "Log all administrator and control actions in every account and region, including ones you do not use."
+  ],
+  [
+   "Time",
+   "Use UTC and an ISO 8601 format with milliseconds. Synchronize every system to trusted time servers."
+  ],
+  [
+   "Transport",
+   "Encrypt logs in transit, using TLS 1.3 where supported. Use UDP syslog only inside a trusted network."
+  ],
+  [
+   "Integrity",
+   "Limit who can change or delete logs, alert on clearing, and keep a second protected copy of critical logs."
+  ],
+  [
+   "Speed",
+   "Deliver priority logs within minutes. Delay adds directly to response time."
+  ],
+  [
+   "Retention",
+   "Set retention from risk and regulation. Joint guidance warns that some intrusions stay hidden for up to 18 months."
+  ],
+  [
+   "Privacy",
+   "Decide who may see personal data in logs, and filter out what you do not need."
+  ],
+  [
+   "Health",
+   "Alert when a source goes silent, slows, changes volume or stops parsing."
+  ],
+  [
+   "Review",
+   "Review sources, volume and unused data every quarter."
+  ]
+ ],
+ "collect": {
+  "Firewalls": [
+   "Threat, VPN and administrator logs; traffic at session end; denied traffic at the internet edge",
+   "Session start logs and routine internal allows"
+  ],
+  "Web and network": [
+   "Administrator changes, sign-ins, blocked and allowed web requests, and DNS queries with the client address",
+   "Health checks, debug messages and static content requests"
+  ],
+  "Identity": [
+   "Successful and failed sign-ins, MFA events, role and group changes, and application consents",
+   "Duplicate non-interactive sign-ins, if volume is a problem"
+  ],
+  "Endpoint": [
+   "Detections, process creation, network connections and sensor health",
+   "Library load events at first"
+  ],
+  "Operating systems": [
+   "Sign-ins, privilege use, account and group changes, services, scheduled tasks and script logging",
+   "File access auditing across whole servers"
+  ],
+  "Cloud platforms": [
+   "All management events, sign-ins, key use and logging changes; flow logs for production networks",
+   "Object-level read events outside sensitive storage"
+  ],
+  "Email and collaboration": [
+   "Message verdicts, clicks, mailbox rules, sharing, downloads and administrator changes",
+   "Message bodies"
+  ],
+  "Virtualization": [
+   "Sign-ins, SSH and shell use, host changes, and virtual machine stop, delete and export",
+   "Performance and debug logs"
+  ],
+  "Web and database servers": [
+   "Requests with the original client address, errors, sign-ins, and permission changes",
+   "Full request bodies and query results"
+  ],
+  "Business applications": [
+   "Sign-ins, permission changes, exports, new tokens and integration changes",
+   "Routine record views"
+  ],
+  "Security tools": [
+   "Critical and high findings with asset names and dates",
+   "Informational findings"
+  ]
+ },
+ "vendorTips": {
+  "secops": [
+   "Give each feed the correct log type. A wrong one means the events are stored but not parsed.",
+   "Check raw logs first, then UDM events, so you can tell a collection fault from a parsing fault.",
+   "Use parser extensions for small changes, so the default parser can still be updated.",
+   "Turn on curated detections in stages, starting with the sources that are validated.",
+   "Limit access with data RBAC where teams must not see each other’s data."
+  ],
+  "xsiam": [
+   "Set the vendor and product on each collector, because they form the dataset name.",
+   "Install the content pack before connecting a source, so parsing and modeling are ready.",
+   "Write rules against the Cortex data model where you can, so they work across vendors.",
+   "Set retention for each dataset. The default hot period is short for investigations.",
+   "Allow time for built-in analytics to learn normal behavior before judging the alerts."
+  ],
+  "splunk": [
+   "Plan indexes by retention and access, not by product.",
+   "Set the index and sourcetype on arrival. Changing them later is hard.",
+   "Check CIM mapping for every source that feeds a detection.",
+   "Name the index and time range in every search. Broad searches slow the platform and cost more.",
+   "Filter low-value events before indexing, and keep a copy in low-cost storage if they are needed."
+  ],
+  "sentinel": [
+   "Send only detection sources to the analytics tier. Consider the data lake tier for high-volume logs.",
+   "Drop unneeded fields and events with transformations in the collection rule.",
+   "Avoid collecting the same event as both Syslog and CEF.",
+   "Use ASIM parsers in rules, so they work across vendors.",
+   "Review cost by table each month, and set a daily volume alert."
+  ]
+ },
+ "playPractice": [
+  "Start with investigation steps. Automate containment only after the playbook has run cleanly for a few weeks.",
+  "Require a named approval for any action that affects users or services. State who approves, and what happens if nobody answers.",
+  "Keep a do-not-touch list: domain controllers, emergency accounts, executives, production gateways and medical or safety systems.",
+  "Make every containment step reversible, and write the undo step beside it.",
+  "Give each playbook its own account with the least access it needs. Keep read and write credentials separate.",
+  "Check for duplicates first, so one incident does not start ten playbooks.",
+  "Set limits, such as no more than five devices isolated in an hour without a person confirming.",
+  "Handle failure. If a step fails, stop, record it and alert a person.",
+  "Test each playbook with a simulated alert before launch and every quarter.",
+  "Record every action in the case, with the time and who approved it.",
+  "Measure time to triage, time to contain, false positives and how often people override the playbook.",
+  "Give each playbook an owner, a version and a review date."
+ ],
+ "questions": [
+  [
+   "Is there an approved logging policy?",
+   "Yes, reviewed every year"
+  ],
+  [
+   "Who is told when a log source stops, and how fast?",
+   "A named owner, within hours"
+  ],
+  [
+   "How long are logs searchable, and how long archived?",
+   "Set by risk and regulation"
+  ],
+  [
+   "Are all systems synchronized to trusted time servers?",
+   "Yes, in UTC"
+  ],
+  [
+   "Can administrators delete or change logs?",
+   "No, not without an alert"
+  ],
+  [
+   "Is there a current list of critical assets and owners?",
+   "Yes, updated quarterly"
+  ],
+  [
+   "Do all users and administrators use MFA?",
+   "Yes, phishing-resistant for administrators"
+  ],
+  [
+   "Who approves isolating a device or disabling an account at 2 a.m.?",
+   "Named people, with a backup"
+  ],
+  [
+   "When was the incident response plan last tested?",
+   "Within 12 months"
+  ],
+  [
+   "Which regulations set logging or notification duties?",
+   "Listed and mapped"
+  ]
+ ],
+ "refs": [
+  [
+   "Priority logs for SIEM ingestion: practitioner guidance (ASD, CISA and partners, 2025)",
+   "https://www.cyber.gov.au/business-government/detecting-responding-to-threats/event-logging/implementing-siem-soar-platforms/priority-logs-for-siem-ingestion-practitioner-guidance"
+  ],
+  [
+   "Best practices for event logging and threat detection (ASD, CISA and partners, 2024)",
+   "https://www.ic3.gov/CSA/2024/240822.pdf"
+  ],
+  [
+   "MITRE ATT&CK, Enterprise, version 20.2",
+   "https://attack.mitre.org"
+  ],
+  [
+   "NIST SP 800-61 Revision 3, incident response (2025)",
+   "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+  ]
+ ]
+}

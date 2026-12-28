@@ -3,24 +3,24 @@
 // [[document id|label]] becomes a link to another document on this page.
 const LINK=/\[\[([\w-]+)\|([^\]|]+)\]\]/g,links=h=>h.replace(LINK,(_,i,t)=>D.some(d=>d.id==i)?`<a href="#docs" data-go="${i}">${t}</a>`:t);
 const bold=s=>links(fmt(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>'));
-const html=b=>b.map(([k,a,r])=>k=='s'?`<ol class="steps" start="${+a}">${r.map(([t,x])=>`<li><p>${bold(t)}</p>${html(x)}</li>`).join('')}</ol>`:k=='h'?`<h2>${bold(a)}</h2>`:k=='p'?`<p>${bold(a)}</p>`:k=='n'?`<p class="note">${bold(a)}</p>`:k=='c'?`<pre><code>${E(a)}</code></pre>`:k=='t'?`<div class="scroll"><table><thead><tr>${a.map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${links(E(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<${k}>${a.map(x=>`<li>${bold(x)}</li>`).join('')}</${k}>`).join('');
+const html=b=>b.map(([k,a,r])=>k=='s'?`<ol class="steps" start="${+a}">${r.map(([t,x])=>`<li><p>${bold(t)}</p>${html(x)}</li>`).join('')}</ol>`:k=='v'?`<div class="scroll arch">${arch().svg}</div>`:k=='h2'?`<h3>${bold(a)}</h3>`:k=='h'?`<h2>${bold(a)}</h2>`:k=='p'?`<p>${bold(a)}</p>`:k=='n'?`<p class="note">${bold(a)}</p>`:k=='c'?`<pre><code>${E(a)}</code></pre>`:k=='t'?`<div class="scroll"><table><thead><tr>${a.map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${links(E(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<${k}>${a.map(x=>`<li>${bold(x)}</li>`).join('')}</${k}>`).join('');
 const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
 const dkey=d=>S.vendor+'|'+d.id,sig=d=>hash(JSON.stringify([d.t,d.b,S.client]));
 const okd=d=>S.ok[dkey(d)]?.h==sig(d)?S.ok[dkey(d)]:null;
 const status=d=>{const o=okd(d);return o?`Reviewed by ${o.by}, ${o.on}`:'Draft. An engineer must review this before it goes to the client.'};
 const INT=new Set(['review','xswitch']);const full=d=>d.g==LSI?'Log source instructions: '+d.t:d.t;
-const G=['Plan','Client requests',LSI,'Build guides','Acceptance'];
+const G=['Plan','Recommendations','Client requests',LSI,'Build guides','Acceptance'];
 function docs(){D=build();if(!D.some(d=>d.id==cur))cur=D[0].id;const d=D.find(d=>d.id==cur),gs=G.filter(g=>D.some(d=>d.g==g));
  $('nav').innerHTML=gs.map(g=>`<h3>${g}</h3>`+D.filter(d=>d.g==g).map(d=>`<button data-d="${d.id}" aria-current="${d.id==cur}">${E(d.t)}<span class="t">${okd(d)?'Reviewed':''}</span></button>`).join('')).join('');
  $('pick').innerHTML=gs.map(g=>`<optgroup label="${g}">`+D.filter(d=>d.g==g).map(d=>`<option value="${d.id}"${d.id==cur?' selected':''}>${E(d.t)}</option>`).join('')+'</optgroup>').join('');
  $('paper').innerHTML=`<h1>${E(full(d))}</h1><p class="mut">${E(S.client)} · ${E(S.project)} · ${E(V[S.vendor].name)}</p>`+html(d.b);
- $('rev').textContent=INT.has(d.id)&&!okd(d)?'Internal document. Do not send it to the client.':status(d);$('b-ok').textContent=okd(d)?'Undo review':'Mark reviewed';
+ $('rev').textContent=INT.has(d.id)&&!okd(d)?'Internal document. Do not send it to the client.':status(d);$('b-logo').hidden=d.id!='arch';$('b-ok').textContent=okd(d)?'Undo review':'Mark reviewed';
  const g=gaps();$('gaps').innerHTML=g.length?`<h3>${plural(g.length,'item')} to resolve before sending</h3><ul>${g.map(x=>`<li><b>${x[0]}.</b> ${E(x[1])}</li>`).join('')}</ul>`:'<h3>No gaps found</h3>';save()}
 const how=r=>M[r.mod]?M[r.mod].how?.[S.vendor]||KIND[kind(r)]:'Engineer review';
 const opts=c=>{const g={};for(const k in M)(g[M[k].cat]??=[]).push(k);return Object.entries(g).map(([n,a])=>`<optgroup label="${E(n)}">${a.map(k=>`<option value="${k}"${k==c?' selected':''}>${E(M[k].n)}</option>`).join('')}</optgroup>`).join('')};
 function rows(){$('rows').innerHTML=S.rows.map(r=>`<tr data-r="${r.id}">`+[['Source','name','text'],['Instruction set'],['Hosts','count','number'],['GB/day','gb','number'],['Client owner','owner','text'],['Site','site','text']].map(([l,k,t])=>`<td data-l="${l}"${t=='number'?' class="n"':''}>`+(k?`<input id="${r.id}-${k}" data-k="${k}" type="${t}" min="0" step="any" aria-label="${l}" value="${E(r[k])}">`:`<select id="${r.id}-mod" data-k="mod" aria-label="${l}"><option value="">None available</option>${opts(r.mod)}</select>`)+'</td>').join('')+`<td class="how" data-l="Collected by">${how(r)}</td><td class="x" data-l=""><button data-x aria-label="Remove ${E(r.name)}" title="Remove">✕</button></td></tr>`).join('')}
 const F=['vendor','deploy','client','project','tenant','region','collector','reviewer','sowN','sowG'];
-function form(){const v=V[S.vendor];if(!v.deploy[S.deploy])S.deploy=S.sow?.vm?.n>1?v.many:v.one;$('f-deploy').innerHTML=Object.entries(v.deploy).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');F.forEach(k=>$('f-'+k).value=S[k]);$('l-tenant').textContent=v.tenant;$('l-region').textContent=v.region}
+function form(){const v=V[S.vendor];if(!v.deploy[S.deploy])S.deploy=S.deploy=='ent1'?'cloud1':S.deploy=='ent2'?'cloud2':S.sow?.vm?.n>1?v.many:v.one;loadLogo(S.vendor).then(()=>{if(cur=='arch')docs()});$('f-deploy').innerHTML=Object.entries(v.deploy).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');F.forEach(k=>$('f-'+k).value=S[k]);$('l-tenant').textContent=v.tenant;$('l-region').textContent=v.region}
 const all=()=>{form();rows();finds();docs()};
 /* ---------- import ---------- */
 const libs={},load=u=>libs[u]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];no(Error('A required library did not load. Check the connection and try again.'))};document.head.append(s)});
@@ -68,6 +68,8 @@ $('nav').onclick=e=>{const b=e.target.closest('[data-d]');if(b){from=null;$('b-b
 let from=null;const go=i=>{cur=i;docs();$('b-back').hidden=!from;if(from)$('b-back').textContent='Back to '+(D.find(d=>d.id==from)?.t||'previous document');$('docs').scrollIntoView()};
 $('paper').onclick=e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();from=cur;go(a.dataset.go)};
 $('b-back').onclick=()=>{const i=from;from=null;go(i)};
+$('b-logo').onclick=()=>$('logo-file').click();
+$('logo-file').onchange=async e=>{const f=e.target.files[0],k=S.vendor;e.target.value='';if(!f)return;if(f.size>5e5){say('Choose a logo under 500 KB.');return}try{const u=await toDataUrl(f),i=await imgOf(u);LOGO[k]={u,w:i.naturalWidth||300,h:i.naturalHeight||100};try{localStorage.setItem(logoKey(k),u)}catch(x){}say('Logo added to the diagram.');docs()}catch(x){say('That file could not be used as a logo. Choose a PNG or SVG.')}};
 $('b-ok').onclick=()=>{const d=D.find(d=>d.id==cur);if(okd(d))delete S.ok[dkey(d)];else{if(!S.reviewer.trim()){say('Enter the reviewing engineer at the top first.');$('f-reviewer').focus();return}S.ok[dkey(d)]={h:sig(d),by:S.reviewer.trim(),on:today()}}say('');docs()};
 $('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('paper').innerText);say('Copied.')}catch(e){say('Copy was blocked. Select the text and copy it.')}};
 $('b-one').onclick=e=>run(e.target,async()=>{const d=D.find(d=>d.id==cur);await offer({filename:(INT.has(d.id)?'INTERNAL ':'')+clean(full(d))+(okd(d)?'':' DRAFT')+'.docx',data:await one(d)})});

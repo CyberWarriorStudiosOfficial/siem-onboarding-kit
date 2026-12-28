@@ -25,7 +25,7 @@ const GH=(()=>{
   const c=await call(`${R()}/git/commits/${ref.object.sha}`),t=await call(`${R()}/git/trees/${c.tree.sha}?recursive=1`);return{b,sha:ref.object.sha,tree:c.tree.sha,files:new Map(t.tree.filter(x=>x.type=='blob').map(x=>[x.path,x.sha])),cut:t.truncated}}
  const readJson=async sha=>JSON.parse(unb64((await call(`${R()}/git/blobs/${sha}`)).content));
  async function save(force){if(!repo||busy)return;if(!S.client.trim()){tell('Enter the client name first, because it names the folder.');return}
-  busy=true;ui();try{tell('Checking the repository…');repo=await check(repo.owner.login,repo.name);await load(DX);const h=await head(),d=dir(),pj=d+'/project.json',there=h.files.get(pj);
+  busy=true;ui();try{tell('Checking the repository…');repo=await check(repo.owner.login,repo.name);await load(DX);await loadLogo(S.vendor);const h=await head(),d=dir(),pj=d+'/project.json',there=h.files.get(pj);
    if(there&&there!==base&&!force){tell('This client folder already has a saved project that is not the one open here.');$('gh-conflict').hidden=false;return}
    const old=there?(await readJson(there)).files||{}:{},files={},tree=[],todo=[];
    D.forEach((x,i)=>{const n=fname(x,i),k=hash(sig(x)+status(x)+S.project);files[n]=k;if(old[n]!==k||!h.files.has(d+'/'+n))todo.push([n,()=>word(x)])});
@@ -33,6 +33,7 @@ const GH=(()=>{
    if(old['00 SOW original.docx']||sowFile)files['00 SOW original.docx']=1;
    let done=0;const up=async blob=>(await call(`${R()}/git/blobs`,'POST',{content:await b64(blob),encoding:'base64'})).sha,put=(p,sha)=>tree.push({path:d+'/'+p,mode:'100644',type:'blob',sha}),q=[...todo];
    await Promise.all(Array.from({length:3},async()=>{while(q.length){const[n,f]=q.shift();put(n,await up(await f()));tell(`Saving ${++done} of ${todo.length} documents…`)}}));
+   {const n='Architecture diagram.png',k=archSig();files[n]=k;if(old[n]!==k||!h.files.has(d+'/'+n))put(n,await up((await archPng()).blob))}
    put('Log source tracker.csv',await up(new Blob([trackerCsv()])));
    const mine=await up(new Blob([JSON.stringify({format:1,savedAt:new Date().toISOString(),state:S,files},null,1)]));put('project.json',mine);
    if(!h.cut)for(const n of Object.keys(old))if(!files[n]&&h.files.has(d+'/'+n))tree.push({path:d+'/'+n,mode:'100644',type:'blob',sha:null});
