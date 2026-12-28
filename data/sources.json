@@ -1,0 +1,3744 @@
+{
+ "version": 1,
+ "reviewed": "2026-12-27",
+ "note": "Selected for common enterprise use. This is not a ranked list. Client steps need an engineer review before use.",
+ "sources": [
+  {
+   "id": "atlassian",
+   "name": "Atlassian Jira and Confluence",
+   "category": "Business applications",
+   "match": "atlassian|\\bjira\\b|confluence",
+   "team": "Atlassian administrator",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "ATLASSIAN_AUDIT",
+    "xsiam": "atlassian_jira_raw",
+    "splunk": "atlassian:audit",
+    "sentinel": "AtlassianAuditEvents_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Confirm whether you have organization audit logs. Full user activity needs Atlassian Guard.",
+       "As an organization administrator, open **admin.atlassian.com > Settings > API keys** and create a key with an expiry date.",
+       "Choose a scoped key with read access to audit events where offered.",
+       "Copy the key and the organization ID.",
+       "Send both through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The key is listed with the expected expiry date.",
+   "undo": "Revoke the key.",
+   "siem": {
+    "secops": [
+     "Create the feed or export job from Google’s Atlassian guide."
+    ],
+    "xsiam": [
+     "Add the Jira and Confluence event collectors. Confluence uses `atlassian_confluence_raw`."
+    ],
+    "splunk": [
+     "Install the Atlassian add-on that supports your product and plan. Several are community built, so check support."
+    ],
+    "sentinel": [
+     "Install the Atlassian Organization Audit solution. For Jira only, use the Jira Audit connector."
+    ]
+   },
+   "cred": "Organization ID and API key",
+   "perm": {
+    "default": "Read access to organization audit events"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "github",
+   "name": "GitHub Enterprise audit log",
+   "category": "Business applications",
+   "match": "github",
+   "team": "Developer platform team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "GITHUB",
+    "xsiam": "github_github_audit_raw",
+    "splunk": "github:cloud:audit",
+    "sentinel": "GitHubAuditLogsV2_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Confirm you have GitHub Enterprise Cloud. The audit log API and streaming are not available on other plans.",
+       "As an owner, create a token or app with only the `read:audit_log` permission, limited to the organization or enterprise in scope.",
+       "Decide whether Git events are in scope. They add volume and are kept for a short time.",
+       "Send the organization name and token through the agreed secure channel."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Confirm you have GitHub Enterprise Cloud.",
+       "As an enterprise owner, open **Settings > Audit log > Log streaming** and select Splunk.",
+       "Enter the HEC address, port and token we provide, and keep certificate checking on.",
+       "Check the endpoint, then save."
+      ]
+     ]
+    ]
+   },
+   "verify": "The audit log shows the token or stream creation event.",
+   "undo": "Revoke the token or delete the stream.",
+   "siem": {
+    "secops": [
+     "Use audit log streaming to a storage bucket with a V2 feed, or the method in Google’s GitHub guide."
+    ],
+    "xsiam": [
+     "Add the GitHub event collector with the organization name and token."
+    ],
+    "splunk": [
+     "Create an HEC token for GitHub and install the Splunk Add-on for GitHub."
+    ],
+    "sentinel": [
+     "Install the GitHub solution. Use the current Enterprise Audit Log connector, because the original is deprecated."
+    ]
+   },
+   "cred": "Organization name and token",
+   "perm": {
+    "default": "read:audit_log"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "sf",
+   "name": "Salesforce Event Monitoring",
+   "match": "salesforce",
+   "team": "Salesforce administrator",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "xsiam": "salesforce_eventlogfile_raw",
+    "secops": "SALESFORCE",
+    "splunk": "sfdc:logfile",
+    "sentinel": "SalesforceServiceCloudV3_CL"
+   },
+   "cred": "Connected or external client app details",
+   "perm": {
+    "xsiam": "Integration user with API Enabled and View Event Log Files, read-only",
+    "secops": "Integration user with API Enabled and View Event Log Files, read-only",
+    "splunk": "Integration user with API Enabled and View Event Log Files, read-only",
+    "sentinel": "Integration user with API Enabled and View Event Log Files, read-only"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Confirm your Salesforce edition includes API access and that Event Monitoring is licensed.",
+       "Create an integration user with a profile limited to API access.",
+       "Create a permission set with **API Enabled** and **View Event Log Files**, and assign it to that user.",
+       "In Setup, create an external client app for this integration with OAuth enabled.",
+       "Enable the OAuth settings our engineer lists for the XSIAM data source.",
+       "Send the client ID, user name and login URL through the agreed secure channel."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Confirm your Salesforce edition includes API access and that Event Monitoring is licensed.",
+       "Create an integration user with a profile limited to API access.",
+       "Create a permission set with **API Enabled** and **View Event Log Files**, and assign it to that user.",
+       "In Setup, create an external client app for this integration with OAuth enabled.",
+       "Enable the JWT bearer flow, upload the certificate our engineer provides, and pre-authorize the permission set.",
+       "Send the client ID, user name and login URL through the agreed secure channel."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Confirm your Salesforce edition includes API access and that Event Monitoring is licensed.",
+       "Create an integration user with a profile limited to API access.",
+       "Create a permission set with **API Enabled** and **View Event Log Files**, and assign it to that user.",
+       "In Setup, create an external client app for this integration with OAuth enabled.",
+       "Enable the OAuth settings our engineer lists for the Splunk add-on.",
+       "Send the client ID, user name and login URL through the agreed secure channel."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Confirm your Salesforce edition includes API access and that Event Monitoring is licensed.",
+       "Create an integration user with a profile limited to API access.",
+       "Create a permission set with **API Enabled** and **View Event Log Files**, and assign it to that user.",
+       "In Setup, create an external client app for this integration with OAuth enabled.",
+       "Enable the OAuth settings our engineer lists for the Sentinel connector.",
+       "Send the client ID, user name and login URL through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The integration user’s login history shows a successful login after we connect.",
+   "undo": "Deactivate the integration user and delete the app.",
+   "siem": {
+    "xsiam": [
+     "Add the **Salesforce** data source and authorize it.",
+     "Near-real-time events use `salesforce_realtime_raw`. Hourly or daily files use `salesforce_eventlogfile_raw`."
+    ],
+    "secops": [
+     "Create a third-party API feed with log type `SALESFORCE` and the JWT details."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for Salesforce and connect the integration user.",
+     "Create an Event Log input."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "category": "Business applications",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "snow",
+   "name": "ServiceNow",
+   "category": "Business applications",
+   "match": "service ?now",
+   "team": "ServiceNow administrator",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "SERVICENOW_AUDIT",
+    "xsiam": "servicenow_servicenow_raw",
+    "splunk": "snow:sys_audit",
+    "sentinel": "Custom table"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Create an integration user marked as web service access only.",
+       "Grant a custom role with read access to the tables in scope, usually `sys_audit`, `syslog_transaction` and `sysevent`. Do not grant admin.",
+       "Create an OAuth application for the integration if your policy requires it.",
+       "Agree the query interval, because these tables can be large.",
+       "Send the instance address and credentials through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The integration user can read the tables in the REST API Explorer.",
+   "undo": "Deactivate the integration user.",
+   "siem": {
+    "secops": [
+     "Build the Cloud Run job and storage feed from Google’s ServiceNow audit guide. Allow engineering time."
+    ],
+    "xsiam": [
+     "Add the ServiceNow event collector for audit and transaction logs."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for ServiceNow and create an input for each table."
+    ],
+    "sentinel": [
+     "The published solution handles incident sync, not log collection. Scope a custom connector using the Codeless Connector Framework or the Logs Ingestion API."
+    ]
+   },
+   "cred": "Instance address and integration user credentials",
+   "perm": {
+    "default": "Read access to the listed tables only"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ]
+  },
+  {
+   "id": "snowflake",
+   "name": "Snowflake",
+   "category": "Business applications",
+   "match": "snowflake",
+   "team": "Data platform team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "SNOWFLAKE",
+    "xsiam": "snowflake_snowflake_raw",
+    "splunk": "snowflake:login_history",
+    "sentinel": "SnowflakeLoginV3_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "c",
+      "USE ROLE ACCOUNTADMIN;\nCREATE ROLE SIEM_READER;\nGRANT DATABASE ROLE SNOWFLAKE.SECURITY_VIEWER TO ROLE SIEM_READER;\nGRANT DATABASE ROLE SNOWFLAKE.GOVERNANCE_VIEWER TO ROLE SIEM_READER;\nCREATE WAREHOUSE SIEM_WH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 INITIALLY_SUSPENDED=TRUE;\nGRANT USAGE ON WAREHOUSE SIEM_WH TO ROLE SIEM_READER;\nCREATE USER SIEM_SVC TYPE=SERVICE DEFAULT_ROLE=SIEM_READER DEFAULT_WAREHOUSE=SIEM_WH;\nGRANT ROLE SIEM_READER TO USER SIEM_SVC;"
+     ],
+     [
+      "ol",
+      [
+       "Create a key pair and assign the public key to `SIEM_SVC`. Do not use a password.",
+       "Add a network policy that allows only the collector addresses.",
+       "Send the account identifier and private key through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "Query `SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY` with the new role.",
+   "undo": "Drop the user, role and warehouse.",
+   "siem": {
+    "secops": [
+     "Create the collection job from Google’s Snowflake guide. Account usage views can lag by up to about two hours."
+    ],
+    "xsiam": [
+     "Collect through the database collector on a Broker VM, or the Snowflake content if available. Confirm the method first."
+    ],
+    "splunk": [
+     "Use Splunk DB Connect, or the Snowflake add-on, with the login and query history views."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "cred": "Account identifier, user and private key",
+   "perm": {
+    "default": "SECURITY_VIEWER and GOVERNANCE_VIEWER database roles"
+   },
+   "confirmed": [
+    "secops",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "aws",
+   "name": "AWS CloudTrail",
+   "match": "cloudtrail|\\baws\\b|amazon",
+   "team": "Cloud platform team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "xsiam": "cloud_audit_logs",
+    "secops": "AWS_CLOUDTRAIL",
+    "splunk": "aws:cloudtrail",
+    "sentinel": "AWSCloudTrail"
+   },
+   "cred": "S3 bucket, SQS queue ARN, and role or access key",
+   "perm": {
+    "xsiam": "s3:GetObject on the bucket; sqs:ReceiveMessage, sqs:DeleteMessage and sqs:ChangeMessageVisibility on the queue; kms:Decrypt if encrypted with KMS. Use an assumed role.",
+    "secops": "s3:GetObject on the bucket; sqs:ReceiveMessage and sqs:DeleteMessage on the queue; kms:Decrypt if encrypted with KMS. The feed form may list more.",
+    "splunk": "s3:GetObject and s3:ListBucket on the bucket; sqs:ReceiveMessage, sqs:DeleteMessage, sqs:ChangeMessageVisibility and sqs:GetQueueAttributes on the queue; kms:Decrypt if encrypted",
+    "sentinel": "s3:GetObject and s3:ListBucket on the bucket; sqs:ReceiveMessage, sqs:DeleteMessage, sqs:ChangeMessageVisibility and sqs:GetQueueAttributes on the queue; kms:Decrypt if encrypted"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Confirm an organization or account trail exists, covers all regions, and records management events. Create one if not.",
+       "Confirm the trail delivers to an S3 bucket. Record its name, region and KMS key.",
+       "Create an SQS queue in the same region, with an access policy that lets the bucket publish to it.",
+       "Add an S3 event notification for object creation that targets the queue, limited to the CloudTrail prefix.",
+       "Create an IAM role with the permissions in the access request. Use the trust principal and external ID that our engineer provides from XSIAM.",
+       "Send the bucket name, region, queue ARN and role details through the agreed secure channel."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Confirm an organization or account trail exists, covers all regions, and records management events. Create one if not.",
+       "Confirm the trail delivers to an S3 bucket. Record its name, region and KMS key.",
+       "Create an SQS queue in the same region, with an access policy that lets the bucket publish to it.",
+       "Add an S3 event notification for object creation that targets the queue, limited to the CloudTrail prefix.",
+       "Create an IAM identity with the permissions in the access request. Our engineer will confirm which authentication type the current feed form supports.",
+       "Send the bucket name, region, queue ARN and role details through the agreed secure channel."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Confirm an organization or account trail exists, covers all regions, and records management events. Create one if not.",
+       "Confirm the trail delivers to an S3 bucket. Record its name, region and KMS key.",
+       "Create an SQS queue in the same region, with an access policy that lets the bucket publish to it.",
+       "Add an S3 event notification for object creation that targets the queue, limited to the CloudTrail prefix.",
+       "Create an IAM role with the permissions in the access request, trusted by the account or instance that runs the Splunk add-on.",
+       "Send the bucket name, region, queue ARN and role details through the agreed secure channel."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Confirm an organization or account trail exists, covers all regions, and records management events. Create one if not.",
+       "Confirm the trail delivers to an S3 bucket. Record its name, region and KMS key.",
+       "Create an SQS queue in the same region, with an access policy that lets the bucket publish to it.",
+       "Add an S3 event notification for object creation that targets the queue, limited to the CloudTrail prefix.",
+       "Create an IAM role with the permissions in the access request. Use the OpenID Connect trust settings our engineer copies from the Sentinel connector page.",
+       "Send the bucket name, region, queue ARN and role details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "In the SQS console, messages arrive in the queue within about 15 minutes of account activity.",
+   "undo": "Remove the event notification, then delete the queue and the IAM role. The trail keeps running.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for AWS and create an SQS-based S3 input for CloudTrail."
+    ],
+    "sentinel": [
+     "Install the Amazon Web Services solution and use the **Amazon Web Services S3** connector with the role ARN and queue URL."
+    ]
+   },
+   "method": {
+    "default": "S3 and SQS"
+   },
+   "category": "Cloud platforms",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "guard",
+   "name": "AWS GuardDuty",
+   "match": "guard ?duty",
+   "team": "Cloud platform team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "method": {
+    "xsiam": "AWS API",
+    "secops": "S3 and SQS",
+    "splunk": "S3 and SQS",
+    "sentinel": "S3 and SQS"
+   },
+   "label": {
+    "xsiam": "aws_guardduty_raw",
+    "secops": "GUARDDUTY",
+    "splunk": "aws:cloudwatch:guardduty",
+    "sentinel": "AWSGuardDuty"
+   },
+   "cred": "IAM role, plus bucket and queue details if S3 is used",
+   "perm": {
+    "xsiam": "guardduty:ListDetectors, guardduty:ListFindings, guardduty:GetFindings, through an assumed role",
+    "secops": "s3:GetObject on the bucket; sqs:ReceiveMessage and sqs:DeleteMessage on the queue; kms:Decrypt on the export key",
+    "splunk": "s3:GetObject and s3:ListBucket on the bucket; sqs:ReceiveMessage, sqs:DeleteMessage, sqs:ChangeMessageVisibility and sqs:GetQueueAttributes on the queue; kms:Decrypt if encrypted",
+    "sentinel": "s3:GetObject and s3:ListBucket on the bucket; sqs:ReceiveMessage, sqs:DeleteMessage, sqs:ChangeMessageVisibility and sqs:GetQueueAttributes on the queue; kms:Decrypt if encrypted"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Confirm GuardDuty has a delegated administrator account that receives findings from all member accounts and regions in scope.",
+       "In that account, create an IAM role with the permissions in the access request.",
+       "Use the trust principal and external ID our engineer provides.",
+       "Send the role ARN, regions and detector IDs through the agreed secure channel."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Confirm GuardDuty has a delegated administrator account that receives findings from all member accounts and regions in scope.",
+       "In each region, open **GuardDuty > Settings > Findings export options** and configure export to an S3 bucket. A KMS key is required.",
+       "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
+       "Create an IAM identity with the permissions in the access request.",
+       "Send the bucket, region, queue ARN and credential through the agreed secure channel."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Confirm GuardDuty has a delegated administrator account that receives findings from all member accounts and regions in scope.",
+       "In each region, open **GuardDuty > Settings > Findings export options** and configure export to an S3 bucket. A KMS key is required.",
+       "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
+       "Create an IAM role with the permissions in the access request, trusted by the account or instance that runs the Splunk add-on.",
+       "Send the bucket, region, queue ARN and credential through the agreed secure channel."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Confirm GuardDuty has a delegated administrator account that receives findings from all member accounts and regions in scope.",
+       "In each region, open **GuardDuty > Settings > Findings export options** and configure export to an S3 bucket. A KMS key is required.",
+       "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
+       "Create an IAM role with the permissions in the access request. Use the OpenID Connect trust settings our engineer copies from the Sentinel connector page.",
+       "Send the bucket, region, queue ARN and credential through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "In GuardDuty, open **Settings** and select **Generate sample findings**. Tell us the time.",
+   "undo": "Remove the IAM identity and the findings export.",
+   "siem": {
+    "xsiam": [
+     "Add the AWS GuardDuty event collector and configure the role and regions."
+    ],
+    "secops": [
+     "Create an Amazon SQS V2 feed. The correct label is `GUARDDUTY`."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for AWS and create an SQS-based S3 input for GuardDuty findings."
+    ],
+    "sentinel": [
+     "Use the **Amazon Web Services S3** connector and add a queue for the GuardDuty data type."
+    ]
+   },
+   "category": "Cloud platforms",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "vpc",
+   "name": "AWS VPC Flow Logs",
+   "category": "Cloud platforms",
+   "match": "vpc flow|aws vpc",
+   "team": "Cloud platform team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "AWS_VPC_FLOW",
+    "xsiam": "aws_s3_raw",
+    "splunk": "aws:cloudwatchlogs:vpcflow",
+    "sentinel": "AWSVPCFlow"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Choose the VPCs in scope. Flow logs can be large, so start with production and internet-facing networks.",
+       "In the VPC console, create a flow log for all traffic with an S3 destination and a 10-minute interval unless agreed otherwise.",
+       "Use the log format our engineer provides.",
+       "Create an SQS queue in the same region and an S3 event notification for the flow log prefix.",
+       "Create an IAM role with the permissions in the access request.",
+       "Send the bucket, region, queue and role details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "New files appear in the bucket within about 15 minutes.",
+   "undo": "Delete the flow logs, queue, notification and role.",
+   "siem": {
+    "secops": [
+     "Create an Amazon SQS V2 feed."
+    ],
+    "xsiam": [
+     "Add the Amazon S3 data source with log type flow logs, using an assumed role. Confirm the dataset name after the first events."
+    ],
+    "splunk": [
+     "Use an SQS-based S3 input in the Splunk Add-on for AWS."
+    ],
+    "sentinel": [
+     "Use the **Amazon Web Services S3 VPC Flow Logs** connector."
+    ]
+   },
+   "cred": "S3 bucket, SQS queue and role ARN",
+   "perm": {
+    "default": "s3:GetObject and s3:ListBucket on the bucket; sqs:ReceiveMessage, sqs:DeleteMessage, sqs:ChangeMessageVisibility and sqs:GetQueueAttributes on the queue; kms:Decrypt if encrypted"
+   },
+   "method": {
+    "default": "S3 and SQS"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "gcp",
+   "name": "Google Cloud audit and VPC flow",
+   "match": "google cloud( platform)?|\\bgcp\\b",
+   "team": "Cloud platform team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "method": {
+    "xsiam": "Pub/Sub",
+    "secops": "Native export",
+    "splunk": "Pub/Sub",
+    "sentinel": "Pub/Sub"
+   },
+   "label": {
+    "xsiam": "google_cloud_logging_raw",
+    "secops": "GCP_CLOUDAUDIT",
+    "splunk": "google:gcp:pubsub:message",
+    "sentinel": "GCPAuditLogs"
+   },
+   "cred": {
+    "default": "Organization access, or a service account key for Pub/Sub",
+    "sentinel": "Workload identity details. No key."
+   },
+   "perm": {
+    "xsiam": "Service account with Pub/Sub Subscriber on the two subscriptions only",
+    "secops": "An organization administrator who can enable log export to SecOps. No key is needed.",
+    "splunk": "Service account with Pub/Sub Subscriber on the two subscriptions only",
+    "sentinel": "Workload identity pool and service account with Pub/Sub Subscriber on the subscriptions only"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "p",
+      "Create one topic for audit logs and one for flow logs. Replace the capital-letter values."
+     ],
+     [
+      "c",
+      "gcloud pubsub topics create siem-audit\ngcloud pubsub subscriptions create siem-audit-sub --topic=siem-audit\ngcloud logging sinks create siem-audit \\\n  pubsub.googleapis.com/projects/PROJECT_ID/topics/siem-audit \\\n  --organization=ORG_ID --include-children \\\n  --log-filter='logName:\"cloudaudit.googleapis.com\"'"
+     ],
+     [
+      "ol",
+      [
+       "Grant the sink’s writer identity, shown in the output, the Pub/Sub Publisher role on the topic.",
+       "Repeat for flow logs with topic `siem-flow` and filter `logName:\"compute.googleapis.com%2Fvpc_flows\"`.",
+       "Enable VPC Flow Logs on each subnet in scope and agree the sampling rate with our engineer.",
+       "Create a service account with Pub/Sub Subscriber on both subscriptions, and a JSON key.",
+       "Send the project ID, subscription names and key through the agreed secure channel."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Have an organization administrator join a working session with our engineer.",
+       "In the Google SecOps settings of the Google Cloud console, enable Cloud Logging export for the organization.",
+       "Keep the default filter for audit logs. Add VPC flow logs to the export filter if they are in scope.",
+       "Enable VPC Flow Logs on each subnet in scope and agree the sampling rate, which sets most of the volume.",
+       "Enable Data Access audit logs only for the services agreed, because they can be large."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "p",
+      "Create one topic for audit logs and one for flow logs. Replace the capital-letter values."
+     ],
+     [
+      "c",
+      "gcloud pubsub topics create siem-audit\ngcloud pubsub subscriptions create siem-audit-sub --topic=siem-audit\ngcloud logging sinks create siem-audit \\\n  pubsub.googleapis.com/projects/PROJECT_ID/topics/siem-audit \\\n  --organization=ORG_ID --include-children \\\n  --log-filter='logName:\"cloudaudit.googleapis.com\"'"
+     ],
+     [
+      "ol",
+      [
+       "Grant the sink’s writer identity, shown in the output, the Pub/Sub Publisher role on the topic.",
+       "Repeat for flow logs with topic `siem-flow` and filter `logName:\"compute.googleapis.com%2Fvpc_flows\"`.",
+       "Enable VPC Flow Logs on each subnet in scope and agree the sampling rate with our engineer.",
+       "Create a service account with Pub/Sub Subscriber on both subscriptions, and a JSON key.",
+       "Send the project ID, subscription names and key through the agreed secure channel."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "p",
+      "Create one topic for audit logs and one for flow logs. Replace the capital-letter values."
+     ],
+     [
+      "c",
+      "gcloud pubsub topics create siem-audit\ngcloud pubsub subscriptions create siem-audit-sub --topic=siem-audit\ngcloud logging sinks create siem-audit \\\n  pubsub.googleapis.com/projects/PROJECT_ID/topics/siem-audit \\\n  --organization=ORG_ID --include-children \\\n  --log-filter='logName:\"cloudaudit.googleapis.com\"'"
+     ],
+     [
+      "ol",
+      [
+       "Grant the sink’s writer identity, shown in the output, the Pub/Sub Publisher role on the topic.",
+       "Repeat for flow logs with topic `siem-flow` and filter `logName:\"compute.googleapis.com%2Fvpc_flows\"`.",
+       "Enable VPC Flow Logs on each subnet in scope and agree the sampling rate with our engineer.",
+       "Create a workload identity pool, provider and service account with the values our engineer copies from the Sentinel connector page. Do not create a key.",
+       "Send the project ID, subscription names, pool ID and service account name through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "In Logs Explorer, confirm recent `cloudaudit.googleapis.com` and `vpc_flows` entries exist.",
+   "undo": "Turn off the export or delete the sinks. Workloads are not affected.",
+   "siem": {
+    "xsiam": [
+     "Add a **Google Cloud Platform** Pub/Sub data source for audit logs and a second one for flow logs.",
+     "Normalized audit events also appear in `cloud_audit_logs`."
+    ],
+    "secops": [
+     "Confirm the direct export is active. Flow logs use the separate label `GCP_VPC_FLOW`.",
+     "Check that the same logs are not also arriving through a storage feed."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for Google Cloud Platform and create a Pub/Sub input for each subscription."
+    ],
+    "sentinel": [
+     "Install the Google Cloud Platform Audit Logs solution, and the VPC Flow Logs solution if in scope.",
+     "The connector signs in through workload identity federation, so no key file is needed. Flow logs use `GCPVPCFlow`."
+    ]
+   },
+   "category": "Cloud platforms",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "azure",
+   "name": "Microsoft Azure activity and flow",
+   "match": "azure",
+   "team": "Cloud platform team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "method": {
+    "xsiam": "Event Hub",
+    "secops": "Azure Blob feed",
+    "splunk": "Event Hub",
+    "sentinel": "Built-in connector"
+   },
+   "label": {
+    "xsiam": "msft_azure_raw",
+    "secops": "AZURE_ACTIVITY",
+    "splunk": "mscs:azure:eventhub",
+    "sentinel": "AzureActivity"
+   },
+   "cred": {
+    "default": "Storage or Event Hub connection details",
+    "sentinel": "None. Access is granted through Azure roles."
+   },
+   "perm": {
+    "xsiam": "Event Hub: Listen. Storage account: connection string for checkpoints. A dedicated consumer group.",
+    "secops": "Read access to the storage containers that hold the logs",
+    "splunk": "Event Hub: Listen. A consumer group used only by this integration.",
+    "sentinel": "Owner or equivalent on each subscription, to assign the policy"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Create an Event Hubs namespace and event hub for this integration, with a consumer group and a Listen-only policy. Add a storage account for checkpoints.",
+       "In **Monitor > Activity log > Export Activity Logs**, add a diagnostic setting for each subscription. Select all agreed categories and send them to the event hub.",
+       "For network flows, configure **virtual network flow logs** in Network Watcher. Azure no longer allows new NSG flow logs.",
+       "If NSG flow logs already exist, plan their migration. Azure retires them on September 30, 2027.",
+       "Send the connection details through the agreed secure channel."
+      ]
+     ],
+     [
+      "n",
+      "Flow logs are written to a storage account, not an event hub, so they need their own connection to the SIEM."
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Create a storage account used only for this integration.",
+       "In **Monitor > Activity log > Export Activity Logs**, add a diagnostic setting for each subscription. Select all agreed categories and send them to the storage account.",
+       "For network flows, configure **virtual network flow logs** in Network Watcher. Azure no longer allows new NSG flow logs.",
+       "If NSG flow logs already exist, plan their migration. Azure retires them on September 30, 2027.",
+       "Send the connection details through the agreed secure channel."
+      ]
+     ],
+     [
+      "n",
+      "Flow logs are written to a storage account, not an event hub, so they need their own connection to the SIEM."
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Create an Event Hubs namespace and event hub for this integration, with a consumer group and a Listen-only policy. Add a storage account for checkpoints.",
+       "In **Monitor > Activity log > Export Activity Logs**, add a diagnostic setting for each subscription. Select all agreed categories and send them to the event hub.",
+       "For network flows, configure **virtual network flow logs** in Network Watcher. Azure no longer allows new NSG flow logs.",
+       "If NSG flow logs already exist, plan their migration. Azure retires them on September 30, 2027.",
+       "Send the connection details through the agreed secure channel."
+      ]
+     ],
+     [
+      "n",
+      "Flow logs are written to a storage account, not an event hub, so they need their own connection to the SIEM."
+     ]
+    ],
+    "sentinel": [
+     [
+      "p",
+      "No app registration, secret or API permission is needed. Microsoft Sentinel uses its built-in connector."
+     ],
+     [
+      "ol",
+      [
+       "Confirm the subscriptions in scope and who holds the Owner role on each.",
+       "Approve the Azure Policy assignment that sends activity logs to the workspace.",
+       "For network flows, configure **virtual network flow logs** in Network Watcher. Azure no longer allows new NSG flow logs.",
+       "If NSG flow logs already exist, plan their migration. Azure retires them on September 30, 2027."
+      ]
+     ]
+    ]
+   },
+   "verify": "Create and delete a test resource group, then confirm the event appears at the destination within 15 minutes.",
+   "undo": "Delete the diagnostic settings and flow log resources.",
+   "siem": {
+    "xsiam": [
+     "Add an **Azure Event Hub** data source and turn on audit log normalization.",
+     "Confirm the supported collector for virtual network flow logs before committing to them."
+    ],
+    "secops": [
+     "Create an Azure Blob Storage V2 feed for the activity log container.",
+     "Flow logs need a separate feed and label. Confirm a default parser exists for virtual network flow logs, or use a parser extension."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for Microsoft Cloud Services and create an Event Hub input.",
+     "Flow logs need a separate storage blob input."
+    ],
+    "sentinel": [
+     "Install the Azure Activity solution and assign the connector’s Azure Policy to each subscription in scope.",
+     "For network flows, enable Traffic Analytics on virtual network flow logs and send it to the workspace."
+    ]
+   },
+   "category": "Cloud platforms",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "box",
+   "name": "Box",
+   "category": "Email and collaboration",
+   "match": "\\bbox\\b",
+   "team": "Collaboration administrator",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "BOX",
+    "xsiam": "box_box_raw",
+    "splunk": "box:events",
+    "sentinel": "BoxEventsV2_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In the Box Developer Console, create a custom app that uses server authentication with JWT or client credentials.",
+       "Set access to App + Enterprise and enable **Manage enterprise properties**, which reading enterprise events requires.",
+       "Have a Box administrator authorize the app in the Admin Console.",
+       "Download the configuration or copy the client ID, secret and enterprise ID.",
+       "Send the values through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The app shows as authorized in the Admin Console.",
+   "undo": "Remove the app authorization and delete the app.",
+   "siem": {
+    "secops": [
+     "Create the collection job from Google’s Box guide."
+    ],
+    "xsiam": [
+     "Add the Box event collector with the app configuration."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for Box and create a historical events input."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "cred": "App configuration and enterprise ID",
+   "perm": {
+    "default": "Manage enterprise properties. Box has no read-only scope for events, so protect this credential closely."
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "gws",
+   "name": "Google Workspace",
+   "category": "Email and collaboration",
+   "match": "google workspace|g ?suite",
+   "team": "Google Workspace administrator",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "WORKSPACE_ACTIVITY",
+    "xsiam": "google_workspace_drive_raw",
+    "splunk": "gws:reports:login",
+    "sentinel": "GoogleWorkspaceReports"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In a Google Cloud project, enable the Admin SDK API and create a service account.",
+       "In the Admin console, open **Security > Access and data control > API controls > Domain-wide delegation** and add the service account client ID.",
+       "Allow only the scope `https://www.googleapis.com/auth/admin.reports.audit.readonly`, unless our engineer lists more.",
+       "Name an administrator account with the Reports privilege for the service account to act as.",
+       "Send the client ID, key and administrator address through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The delegation entry shows the read-only reports scope.",
+   "undo": "Remove the delegation entry and delete the service account key.",
+   "siem": {
+    "secops": [
+     "For a Google Workspace tenant in the same organization, enable direct ingestion. Otherwise create a third-party API feed."
+    ],
+    "xsiam": [
+     "Add the Google Workspace data source and select the audit types. Each type has its own dataset."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for Google Workspace and create an activity report input for each application."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "cred": "Service account key, client ID and administrator address",
+   "perm": {
+    "default": "admin.reports.audit.readonly scope only"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "m365",
+   "name": "Microsoft 365 audit",
+   "match": "365|exchange online|sharepoint",
+   "team": "Microsoft 365 administrator",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "xsiam": "msft_o365_general_raw",
+    "secops": "OFFICE_365",
+    "splunk": "o365:management:activity",
+    "sentinel": "OfficeActivity"
+   },
+   "cred": {
+    "default": "Entra ID app: tenant ID, client ID, client secret",
+    "sentinel": "None. The connector is authorized in the portal."
+   },
+   "perm": {
+    "xsiam": "Office 365 Management APIs (application): ActivityFeed.Read, plus ActivityFeed.ReadDlp if DLP events are in scope",
+    "secops": "Office 365 Management APIs (application): ActivityFeed.Read, plus ActivityFeed.ReadDlp if DLP events are in scope",
+    "splunk": "Office 365 Management APIs (application): ActivityFeed.Read, plus ActivityFeed.ReadDlp if DLP events are in scope",
+    "sentinel": "A Microsoft 365 administrator with permission to authorize the connector"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In Exchange Online PowerShell, run `Get-AdminAuditLogConfig | FL UnifiedAuditLogIngestionEnabled`. It must return True.",
+       "In the Entra admin center, open **App registrations > New registration**. Name it `SIEM-{{siem}}-M365`, single tenant.",
+       "Open **API permissions > Add a permission > Office 365 Management APIs > Application permissions**. Add the permissions listed in the access request.",
+       "Select **Grant admin consent**.",
+       "Create a client secret, using the shortest lifetime your rotation process can support. Record the expiry date.",
+       "Send the tenant ID, client ID and secret through the agreed secure channel."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "p",
+      "No app registration, secret or API permission is needed. Microsoft Sentinel uses its built-in connector."
+     ],
+     [
+      "ol",
+      [
+       "In Exchange Online PowerShell, run `Get-AdminAuditLogConfig | FL UnifiedAuditLogIngestionEnabled`. It must return True.",
+       "Confirm the Microsoft 365 tenant is the same Entra ID tenant as the Sentinel workspace. If not, tell us before the change.",
+       "Join a short session with our engineer to authorize the Microsoft 365 connector."
+      ]
+     ]
+    ]
+   },
+   "verify": "On the API permissions page, every permission shows a granted status.",
+   "undo": "Delete the app registration. This ends access immediately.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Microsoft Office 365 and add the tenant with the app details.",
+     "Create a Management Activity input for each content type in scope."
+    ],
+    "sentinel": [
+     "Install the Microsoft 365 solution and enable Exchange, SharePoint and Teams in the connector."
+    ]
+   },
+   "method": {
+    "sentinel": "Built-in connector"
+   },
+   "category": "Email and collaboration",
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ]
+  },
+  {
+   "id": "mimecast",
+   "name": "Mimecast",
+   "category": "Email and collaboration",
+   "match": "mimecast",
+   "team": "Messaging team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "MIMECAST_MAIL_V2",
+    "xsiam": "mimecast_mimecast_raw",
+    "splunk": "mimecast:siem",
+    "sentinel": "Seg_Cg_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In the Mimecast Administration Console, open **Integrations > API and Platform Integrations** and create an API 2.0 application.",
+       "Select the products in scope, such as security events and audit logs.",
+       "Assign a custom role with read access only.",
+       "Copy the client ID and secret when they are shown.",
+       "Under account settings, confirm enhanced logging is on for inbound, outbound and internal mail.",
+       "Send the values through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The application is listed as active.",
+   "undo": "Delete the API application.",
+   "siem": {
+    "secops": [
+     "Create the feed or export job from Google’s Mimecast guide. The older `MIMECAST_MAIL` label is for the previous API."
+    ],
+    "xsiam": [
+     "Add the Mimecast event collector with the client ID and secret."
+    ],
+    "splunk": [
+     "Install the Mimecast add-on for Splunk and select the log types."
+    ],
+    "sentinel": [
+     "Install the Mimecast solution and enable the Secure Email Gateway, Targeted Threat Protection and Audit connectors in scope."
+    ]
+   },
+   "cred": "Client ID and secret",
+   "perm": {
+    "default": "API application with a read-only role"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "proof",
+   "name": "Proofpoint",
+   "match": "proofpoint",
+   "team": "Messaging team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "xsiam": "proofpoint_tap_raw",
+    "secops": "PROOFPOINT_MAIL",
+    "splunk": "proofpoint:tap",
+    "sentinel": "ProofPointTAPMessagesDeliveredV2_CL"
+   },
+   "cred": "TAP service principal and secret; separate credentials for Email Protection",
+   "perm": {
+    "xsiam": "TAP service credential, which reads threat events",
+    "secops": "TAP service credential, which reads threat events",
+    "splunk": "TAP service credential, which reads threat events",
+    "sentinel": "TAP service credential, which reads threat events"
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "Targeted Attack Protection (TAP) and Email Protection are separate products with separate credentials. Each needs its own connection."
+     ],
+     [
+      "ol",
+      [
+       "In the TAP dashboard, open **Settings > Connected Applications** and create a credential for this project.",
+       "Copy the service principal and secret when they are shown.",
+       "For Email Protection, confirm which product and hosting type you have, and whether log API access is included in your license.",
+       "Send all values through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The credential is listed as active under **Connected Applications**.",
+   "undo": "Delete the credential in the TAP dashboard.",
+   "siem": {
+    "xsiam": [
+     "Add the **Proofpoint Targeted Attack Protection** data source with the principal and secret.",
+     "Add Email Protection separately through its connector."
+    ],
+    "secops": [
+     "Create a third-party API feed for TAP with log type `PROOFPOINT_MAIL`.",
+     "Email Protection uses a separate label, `PROOFPOINT_ON_DEMAND`, for the hosted product."
+    ],
+    "splunk": [
+     "Install the Proofpoint TAP add-on and add the principal and secret. Proofpoint publishes it, so check version support.",
+     "Email Protection needs its own input."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated.",
+     "Email Protection has its own solution, Proofpoint On Demand Email Security."
+    ]
+   },
+   "category": "Email and collaboration",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "slack",
+   "name": "Slack audit logs",
+   "category": "Email and collaboration",
+   "match": "\\bslack\\b",
+   "team": "Collaboration administrator",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "SLACK_AUDIT",
+    "xsiam": "slack_slack_raw",
+    "splunk": "slack:audit",
+    "sentinel": "SlackAuditV2_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Confirm you have Slack Enterprise Grid. The Audit Logs API is not available on other plans.",
+       "As an Organization Owner, create a Slack app for this integration with the user scope `auditlogs:read`.",
+       "Install the app at the organization level.",
+       "Copy the user OAuth token.",
+       "Send the token through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The app is listed in organization settings with `auditlogs:read` only.",
+   "undo": "Uninstall the app, which revokes the token.",
+   "siem": {
+    "secops": [
+     "Deploy Google’s Slack audit ingestion script, or a storage feed. Allow engineering time."
+    ],
+    "xsiam": [
+     "Add the Slack event collector with the token."
+    ],
+    "splunk": [
+     "Install the Slack add-on for Splunk and create an audit input."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "cred": "User OAuth token",
+   "perm": {
+    "default": "auditlogs:read"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "crowd",
+   "name": "CrowdStrike Falcon",
+   "match": "crowdstrike|falcon",
+   "team": "Endpoint team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "method": {
+    "xsiam": "S3 and SQS",
+    "secops": "S3 and SQS",
+    "splunk": "S3 and SQS",
+    "sentinel": "S3 and SQS"
+   },
+   "label": {
+    "xsiam": "crowdstrike_fdr_raw",
+    "secops": "CS_EDR",
+    "splunk": "crowdstrike:events:sensor",
+    "sentinel": "CrowdStrike tables"
+   },
+   "cred": "FDR bucket, SQS URL, access key and secret; Falcon API client ID and secret",
+   "perm": {
+    "xsiam": "FDR feed credentials (read). API client with read access to alerts, if detections are collected separately.",
+    "secops": "FDR feed credentials (read). API client with read access to alerts or detections.",
+    "splunk": "FDR feed credentials (read). API client with read access to alerts or detections.",
+    "sentinel": "FDR feed credentials (read). API client with read access to alerts or detections."
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "Raw endpoint telemetry comes from Falcon Data Replicator (FDR). Detections come from the Falcon API."
+     ],
+     [
+      "ol",
+      [
+       "Confirm your CrowdStrike contract includes FDR. It is a paid add-on, and activation can need CrowdStrike support.",
+       "In the Falcon console, open **Support and resources > Falcon data replicator** and create a feed for this project.",
+       "Choose the event types with our engineer before enabling it, because this choice sets most of the daily volume.",
+       "Copy the bucket name, SQS URL, client ID and secret when they are shown.",
+       "Create a separate API client with read access only, for detections.",
+       "Send all values through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The feed shows as active in the Falcon console.",
+   "undo": "Disable the FDR feed and delete the API client.",
+   "siem": {
+    "xsiam": [
+     "Add the **CrowdStrike Falcon Data Replicator** data source with the SQS URL and credentials.",
+     "For detections, add the CrowdStrike connector."
+    ],
+    "secops": [
+     "Create an Amazon SQS V2 feed for the FDR queue with log type `CS_EDR`.",
+     "Create a second feed for detections. Confirm whether `CS_DETECTS` or `CS_ALERTS` applies to the API the client has."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for CrowdStrike FDR for raw telemetry, with the FDR queue URL and keys.",
+     "Use the CrowdStrike Event Streams add-on for detections."
+    ],
+    "sentinel": [
+     "Install the CrowdStrike Falcon Endpoint Protection solution. Use the API connector for alerts and the Falcon Data Replicator connector for raw telemetry.",
+     "Confirm the table names on the connector page. FDR data lands in several tables."
+    ]
+   },
+   "category": "Endpoint",
+   "confirmed": [
+    "secops"
+   ]
+  },
+  {
+   "id": "mde",
+   "name": "Microsoft Defender for Endpoint",
+   "match": "defender",
+   "team": "Endpoint team with an Azure administrator",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "method": {
+    "xsiam": "Event Hub",
+    "secops": "Azure Blob feed",
+    "splunk": "Event Hub",
+    "sentinel": "Built-in connector"
+   },
+   "label": {
+    "xsiam": "msft_defender_raw",
+    "secops": "MICROSOFT_DEFENDER_ENDPOINT",
+    "splunk": "ms:defender:eventhub",
+    "sentinel": "DeviceEvents"
+   },
+   "cred": {
+    "default": "Azure storage or Event Hub connection details",
+    "sentinel": "None. The connector is authorized in the portal."
+   },
+   "perm": {
+    "xsiam": "Event Hub: Listen. Storage account: connection string for checkpoints. A dedicated consumer group.",
+    "secops": "Read access to the storage containers that hold the exported events",
+    "splunk": "Event Hub: Listen. A consumer group used only by this integration.",
+    "sentinel": "A Security Administrator in the same tenant as the workspace"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Create an Event Hubs namespace and event hub used only for this integration, plus a storage account for checkpoints.",
+       "Add a consumer group named `xsiam` and a shared access policy with Listen only.",
+       "In the Microsoft Defender portal, open **Settings > Microsoft Defender XDR > Streaming API** and add a setting that sends to the event hub.",
+       "Select the device event tables agreed with our engineer.",
+       "Allow the XSIAM addresses for your region if the event hub or storage account has a firewall.",
+       "Send the connection strings and consumer group through the agreed secure channel."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "p",
+      "The SOW lists Azure Event Hub, but Google’s documented feed for this source reads from Azure Blob Storage. These steps send events to storage."
+     ],
+     [
+      "ol",
+      [
+       "Create a storage account used only for this integration.",
+       "In the Microsoft Defender portal, open **Settings > Microsoft Defender XDR > Streaming API** and add a setting that sends to the storage account.",
+       "Select the device event tables agreed with our engineer. Each table gets its own container.",
+       "Set a lifecycle rule that deletes exported files after seven days, unless you need them longer.",
+       "Create a read-only credential for the containers and record its expiry date.",
+       "Allow the Google addresses our engineer provides if the storage account has a firewall.",
+       "Send the storage URL and credential through the agreed secure channel."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Create an Event Hubs namespace and event hub used only for this integration.",
+       "Add a consumer group named `splunk` and a shared access policy with Listen only.",
+       "In the Microsoft Defender portal, open **Settings > Microsoft Defender XDR > Streaming API** and add a setting that sends to the event hub.",
+       "Select the device event tables agreed with our engineer.",
+       "Allow the Splunk collector address if the event hub has a firewall.",
+       "Send the connection strings and consumer group through the agreed secure channel."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "p",
+      "No app registration, secret or API permission is needed. Microsoft Sentinel uses its built-in connector."
+     ],
+     [
+      "ol",
+      [
+       "Confirm Defender for Endpoint and the Sentinel workspace are in the same tenant.",
+       "Agree which raw device tables are in scope. Alerts alone need far less volume.",
+       "Join a short session with our engineer to enable the Microsoft Defender XDR connector."
+      ]
+     ]
+    ]
+   },
+   "verify": "New files or messages appear within 15 minutes of device activity.",
+   "undo": "Delete the Streaming API setting, then the storage account or event hub.",
+   "siem": {
+    "xsiam": [
+     "Add the **Microsoft Defender for Endpoint Events** data source. Do not use the generic Azure Event Hub collector, because it does not support EDR data fully."
+    ],
+    "secops": [
+     "Create one Azure Blob Storage V2 feed for each container.",
+     "The SOW names `WINDOWS_DEFENDER_ATP`. Google documents both labels, so test one table with each before choosing."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for Microsoft Cloud Services and create an Event Hub input.",
+     "For alerts and incidents only, the Splunk Add-on for Microsoft Security is lighter. Agree which is in scope."
+    ],
+    "sentinel": [
+     "Install the Microsoft Defender XDR solution and enable the connector. Alerts and incidents sync first.",
+     "Enable the raw device tables only if they are in scope, because they add ingestion cost."
+    ]
+   },
+   "category": "Endpoint",
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ]
+  },
+  {
+   "id": "s1",
+   "name": "SentinelOne",
+   "category": "Endpoint",
+   "match": "sentinel ?one",
+   "team": "Endpoint team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "SENTINELONE_ALERT",
+    "xsiam": "sentinelone_xdr_raw",
+    "splunk": "sentinelone:channel:threats",
+    "sentinel": "SentinelOneThreats_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In the SentinelOne console, open **Settings > Users > Service Users** and create a service user for this project.",
+       "Give it the Viewer role, limited to the accounts or sites in scope.",
+       "Set an expiry date and copy the API token, which is shown once.",
+       "Note your console address.",
+       "Send both through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The service user is listed with the Viewer role.",
+   "undo": "Delete the service user.",
+   "siem": {
+    "secops": [
+     "Create a third-party API feed with the console address and token. Raw Deep Visibility data needs a separate method and label."
+    ],
+    "xsiam": [
+     "Add the SentinelOne event collector with the console address and token."
+    ],
+    "splunk": [
+     "Install the SentinelOne app for Splunk and add the console address and token."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated. A second version adds newer alert types."
+    ]
+   },
+   "cred": "Console address and API token",
+   "perm": {
+    "default": "Service user with the Viewer role"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "checkpoint",
+   "name": "Check Point firewall",
+   "category": "Firewalls",
+   "match": "check ?point",
+   "team": "Firewall team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "CHECKPOINT_FIREWALL",
+    "xsiam": "check_point_vpn_1_firewall_1_raw",
+    "splunk": "cp_log:syslog",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "Log Exporter runs on the management or log server. The gateways need no change."
+     ],
+     [
+      "c",
+      "cp_log_export add name SIEM target-server {{collector}} target-port {{port}} protocol tcp format syslog read-mode semi-unified\ncp_log_export restart name SIEM\ncp_log_export status name SIEM"
+     ]
+    ],
+    "xsiam": [
+     [
+      "p",
+      "Log Exporter runs on the management or log server. The gateways need no change."
+     ],
+     [
+      "c",
+      "cp_log_export add name SIEM target-server {{collector}} target-port {{port}} protocol tcp format cef read-mode semi-unified\ncp_log_export restart name SIEM\ncp_log_export status name SIEM"
+     ]
+    ],
+    "sentinel": [
+     [
+      "p",
+      "Log Exporter runs on the management or log server. The gateways need no change."
+     ],
+     [
+      "c",
+      "cp_log_export add name SIEM target-server {{collector}} target-port {{port}} protocol tcp format cef read-mode semi-unified\ncp_log_export restart name SIEM\ncp_log_export status name SIEM"
+     ]
+    ]
+   },
+   "verify": "The status command shows the exporter as running with a recent sent time.",
+   "undo": "Run `cp_log_export delete name SIEM`.",
+   "siem": {
+    "splunk": [
+     "Install the Check Point add-on that SC4S lists for Log Exporter. Set the format to `splunk` instead if that add-on version asks for it."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its rules and parser, but collect with the **Common Event Format (CEF) via AMA** connector. The vendor-specific AMA connectors are marked deprecated."
+    ]
+   },
+   "port": 1520,
+   "proto": "TCP",
+   "filter": "DeviceVendor == \"Check Point\"",
+   "vp": [
+    "Auto-Detect",
+    "Auto-Detect",
+    "CEF"
+   ],
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "asa",
+   "name": "Cisco ASA",
+   "match": "\\basa\\b|anyconnect",
+   "team": "Firewall team",
+   "kind": {
+    "xsiam": "syslog",
+    "secops": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "port": 1516,
+   "proto": "UDP",
+   "label": {
+    "xsiam": "cisco_asa_raw",
+    "secops": "CISCO_ASA_FIREWALL",
+    "splunk": "cisco:asa",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "Replace `inside` with the interface that reaches the collector."
+     ],
+     [
+      "c",
+      "configure terminal\nlogging enable\nlogging timestamp\nlogging device-id hostname\nlogging trap informational\nlogging host inside {{collector}} udp/{{port}}\nend\nwrite memory"
+     ],
+     [
+      "n",
+      "Keep UDP. With TCP syslog, an ASA can block new connections when the log server is unreachable unless `logging permit-hostdown` is set."
+     ]
+    ]
+   },
+   "verify": "Run `show logging` and confirm the host is listed and the message count is increasing.",
+   "undo": "Run `no logging host inside` followed by the collector address, then `write memory`.",
+   "siem": {
+    "splunk": [
+     "Install the Cisco ASA add-on that SC4S lists for this source."
+    ],
+    "sentinel": [
+     "Install the Cisco ASA solution and use the **Cisco ASA/FTD via AMA** connector. ASA logs are parsed on arrival, so do not also collect them as Syslog."
+    ]
+   },
+   "filter": "DeviceVendor == \"Cisco\" and DeviceProduct == \"ASA\"",
+   "category": "Firewalls",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "ftd",
+   "name": "Cisco Secure Firewall (Firepower)",
+   "category": "Firewalls",
+   "match": "firepower|\\bftd\\b|secure firewall",
+   "team": "Firewall team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "CISCO_FIREPOWER_FIREWALL",
+    "xsiam": "cisco_firepower_raw",
+    "splunk": "cisco:firepower:syslog",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In Firewall Management Center, open **Devices > Platform Settings** and edit the policy assigned to the firewalls.",
+       "Under **Syslog**, enable logging and add server `{{collector}}`, UDP, port {{port}}, reachable through the correct interface.",
+       "Turn on timestamps and set the device ID to the host name.",
+       "In each access control policy, open **Logging** and send connection and intrusion events to the platform syslog settings.",
+       "For rules in scope, log at the end of the connection. Avoid logging both start and end.",
+       "Save and deploy to one firewall first."
+      ]
+     ]
+    ]
+   },
+   "verify": "Create test traffic that matches a logged rule and tell us the time.",
+   "undo": "Remove the syslog server from Platform Settings and deploy.",
+   "siem": {
+    "splunk": [
+     "Install the Cisco Security Cloud or Firepower add-on that SC4S lists for this source."
+    ],
+    "sentinel": [
+     "Use the **Cisco ASA/FTD via AMA** connector. The eStreamer connectors are marked deprecated."
+    ]
+   },
+   "port": 1521,
+   "proto": "UDP",
+   "filter": "DeviceVendor == \"Cisco\"",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "forti",
+   "name": "Fortinet FortiGate",
+   "match": "forti",
+   "team": "Firewall team",
+   "kind": {
+    "xsiam": "syslog",
+    "secops": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "port": 1515,
+   "proto": "UDP",
+   "label": {
+    "xsiam": "fortinet_fortigate_raw",
+    "secops": "FORTINET_FIREWALL",
+    "splunk": "fgt_traffic",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "p",
+      "Run these commands on each FortiGate, or in the relevant VDOM if VDOMs are enabled. If `syslogd` is already used for another destination, use `syslogd2`."
+     ],
+     [
+      "c",
+      "config log syslogd setting\n    set status enable\n    set server \"{{collector}}\"\n    set port {{port}}\n    set mode udp\n    set format cef\nend\nconfig log syslogd filter\n    set severity information\n    set forward-traffic enable\n    set local-traffic enable\nend"
+     ],
+     [
+      "p",
+      "The `cef` format is set because this kit is configured for XSIAM."
+     ],
+     [
+      "ul",
+      [
+       "Confirm the firewall policies in scope have traffic logging enabled."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "p",
+      "Run these commands on each FortiGate, or in the relevant VDOM if VDOMs are enabled. If `syslogd` is already used for another destination, use `syslogd2`."
+     ],
+     [
+      "c",
+      "config log syslogd setting\n    set status enable\n    set server \"{{collector}}\"\n    set port {{port}}\n    set mode udp\n    set format default\nend\nconfig log syslogd filter\n    set severity information\n    set forward-traffic enable\n    set local-traffic enable\nend"
+     ],
+     [
+      "p",
+      "The `default` format is set because this kit is configured for Google SecOps."
+     ],
+     [
+      "ul",
+      [
+       "Confirm the firewall policies in scope have traffic logging enabled."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "p",
+      "Run these commands on each FortiGate, or in the relevant VDOM if VDOMs are enabled. If `syslogd` is already used for another destination, use `syslogd2`."
+     ],
+     [
+      "c",
+      "config log syslogd setting\n    set status enable\n    set server \"{{collector}}\"\n    set port {{port}}\n    set mode udp\n    set format default\nend\nconfig log syslogd filter\n    set severity information\n    set forward-traffic enable\n    set local-traffic enable\nend"
+     ],
+     [
+      "p",
+      "The `default` format is set because this kit is configured for Splunk."
+     ],
+     [
+      "ul",
+      [
+       "Confirm the firewall policies in scope have traffic logging enabled."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "p",
+      "Run these commands on each FortiGate, or in the relevant VDOM if VDOMs are enabled. If `syslogd` is already used for another destination, use `syslogd2`."
+     ],
+     [
+      "c",
+      "config log syslogd setting\n    set status enable\n    set server \"{{collector}}\"\n    set port {{port}}\n    set mode udp\n    set format cef\nend\nconfig log syslogd filter\n    set severity information\n    set forward-traffic enable\n    set local-traffic enable\nend"
+     ],
+     [
+      "p",
+      "The `cef` format is set because this kit is configured for Microsoft Sentinel."
+     ],
+     [
+      "ul",
+      [
+       "Confirm the firewall policies in scope have traffic logging enabled."
+      ]
+     ]
+    ]
+   },
+   "verify": "Run `diagnose log test` to create sample events, then `get log syslogd setting` to confirm the settings. Send us both outputs.",
+   "undo": "Run `config log syslogd setting`, `set status disable`, `end`.",
+   "siem": {
+    "splunk": [
+     "Install the Fortinet FortiGate add-on.",
+     "Traffic, UTM and event logs use `fgt_traffic`, `fgt_utm` and `fgt_event`."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its rules and parser, but collect with the **Common Event Format (CEF) via AMA** connector. The vendor-specific AMA connectors are marked deprecated."
+    ]
+   },
+   "filter": "DeviceVendor == \"Fortinet\"",
+   "category": "Firewalls",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "srx",
+   "name": "Juniper SRX",
+   "category": "Firewalls",
+   "match": "juniper|\\bsrx\\b|junos",
+   "team": "Firewall team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "JUNIPER_FIREWALL",
+    "xsiam": "juniper_srx_raw",
+    "splunk": "juniper:junos:firewall:structured",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "c",
+      "configure\nset system syslog host {{collector}} any info\nset system syslog host {{collector}} port {{port}}\nset security log mode stream\nset security log format sd-syslog\nset security log stream SIEM host {{collector}}\nset security log stream SIEM host port {{port}}\nset security log source-address SRX-ADDRESS\ncommit confirmed 5"
+     ],
+     [
+      "p",
+      "Check access to the device, then run `commit` within five minutes to keep the change."
+     ]
+    ]
+   },
+   "verify": "Run `show security log stream` where supported, and confirm session logging is set on the policies in scope.",
+   "undo": "Run `rollback 1` and `commit`, or delete the stream and syslog host.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Juniper."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its parser, and collect with the **Syslog via AMA** connector. Set the facility and severity in the data collection rule."
+    ]
+   },
+   "port": 1522,
+   "proto": "UDP",
+   "filter": "HostName in~ (\"SRX-HOST-1\")",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "panw",
+   "name": "Palo Alto Networks firewall",
+   "match": "palo|pan-?os|panorama|ngfw",
+   "team": "Firewall team",
+   "kind": {
+    "xsiam": "native",
+    "secops": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "port": 1517,
+   "proto": "UDP",
+   "label": {
+    "xsiam": "panw_ngfw_traffic_raw",
+    "secops": "PAN_FIREWALL",
+    "splunk": "pan:traffic",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "p",
+      "XSIAM and the firewall come from the same vendor, so logs stream directly from the firewall or Panorama. No syslog change is needed."
+     ],
+     [
+      "ol",
+      [
+       "Confirm whether the firewalls are managed by Panorama or individually, and send us the serial numbers and PAN-OS versions.",
+       "Confirm each device has a valid device certificate and is registered in the same Customer Support Portal account as the XSIAM tenant.",
+       "Allow the firewall management interface to reach the Palo Alto Networks logging service. Our engineer will confirm the current address list for your region.",
+       "Join a working session with our engineer, who adds the device under XSIAM data sources while you approve the change on the firewall or Panorama.",
+       "Check that Security policy rules have logging at session end and a log forwarding profile that sends to the cloud logging service.",
+       "Commit, and push from Panorama if used."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Go to **Device > Server Profiles > Syslog** and add a profile named `SIEM-Syslog` with server `{{collector}}`, transport UDP, port {{port}}, format BSD. Leave the custom log format at its default.",
+       "Go to **Objects > Log Forwarding**. Add a profile that sends Traffic, Threat, URL Filtering, WildFire and Authentication logs to `SIEM-Syslog`.",
+       "Attach that profile to each Security policy rule in scope, with **Log at Session End** selected.",
+       "Go to **Device > Log Settings**. Send System, Configuration, User-ID and GlobalProtect logs to `SIEM-Syslog`.",
+       "Commit, and push from Panorama if used."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Go to **Device > Server Profiles > Syslog** and add a profile named `SIEM-Syslog` with server `{{collector}}`, transport UDP, port {{port}}, format BSD. Leave the custom log format at its default.",
+       "Go to **Objects > Log Forwarding**. Add a profile that sends Traffic, Threat, URL Filtering, WildFire and Authentication logs to `SIEM-Syslog`.",
+       "Attach that profile to each Security policy rule in scope, with **Log at Session End** selected.",
+       "Go to **Device > Log Settings**. Send System, Configuration, User-ID and GlobalProtect logs to `SIEM-Syslog`.",
+       "Commit, and push from Panorama if used."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Go to **Device > Server Profiles > Syslog** and add a profile named `SIEM-Syslog` with server `{{collector}}`, transport UDP, port {{port}}, format BSD. On the Custom Log Format tab, enter the CEF format for each log type from Palo Alto Networks’ CEF guide for your PAN-OS version.",
+       "Go to **Objects > Log Forwarding**. Add a profile that sends Traffic, Threat, URL Filtering, WildFire and Authentication logs to `SIEM-Syslog`.",
+       "Attach that profile to each Security policy rule in scope, with **Log at Session End** selected.",
+       "Go to **Device > Log Settings**. Send System, Configuration, User-ID and GlobalProtect logs to `SIEM-Syslog`.",
+       "Commit, and push from Panorama if used."
+      ]
+     ]
+    ]
+   },
+   "verify": "In **Monitor > Logs > Traffic**, confirm new sessions are being logged, then tell us the time of the commit.",
+   "undo": "Remove the log forwarding profile from the rules and log settings, then commit. Traffic handling is not affected.",
+   "siem": {
+    "splunk": [
+     "Install the Palo Alto Networks add-on that SC4S lists for this source.",
+     "SC4S separates traffic, threat, system and other logs into their own `pan:` sourcetypes."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its rules and parser, but collect with the **Common Event Format (CEF) via AMA** connector. The vendor-specific AMA connectors are marked deprecated."
+    ]
+   },
+   "filter": "DeviceVendor == \"Palo Alto Networks\"",
+   "category": "Firewalls",
+   "confirmed": [
+    "secops",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "sonic",
+   "name": "SonicWall firewall",
+   "category": "Firewalls",
+   "match": "sonicwall",
+   "team": "Firewall team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "SONIC_FIREWALL",
+    "xsiam": "sonicwall_ns_raw",
+    "splunk": "dell:sonicwall",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Open **Device > Log > Syslog** and add server `{{collector}}`, UDP, port {{port}}.",
+       "Set the format to Enhanced Syslog.",
+       "Under **Log > Settings**, confirm the categories in scope are sent to syslog.",
+       "Save and check that the server is enabled."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Open **Device > Log > Syslog** and add server `{{collector}}`, UDP, port {{port}}.",
+       "Set the format to ArcSight, which produces CEF.",
+       "Under **Log > Settings**, confirm the categories in scope are sent to syslog.",
+       "Save and check that the server is enabled."
+      ]
+     ]
+    ]
+   },
+   "verify": "Open **Monitor > Logs** and tell us the time of a recent blocked connection.",
+   "undo": "Disable or delete the syslog server entry.",
+   "siem": {
+    "splunk": [
+     "Install the SonicWall add-on that SC4S lists for this source."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its rules and parser, but collect with the **Common Event Format (CEF) via AMA** connector. The vendor-specific AMA connectors are marked deprecated."
+    ]
+   },
+   "port": 1523,
+   "proto": "UDP",
+   "filter": "DeviceVendor == \"SonicWall\"",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "clearpass",
+   "name": "Aruba ClearPass",
+   "category": "Identity",
+   "match": "clearpass|aruba",
+   "team": "Network access team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "CLEARPASS",
+    "xsiam": "aruba_networks_clearpass_raw",
+    "splunk": "aruba:clearpass",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Open **Administration > External Servers > Syslog Targets** and add `{{collector}}`, UDP, port {{port}}.",
+       "Open **Syslog Export Filters** and add filters for session logs, audit records and system events.",
+       "Set the export event format to CEF, except where our engineer asks for the standard format.",
+       "Select the new target and save."
+      ]
+     ]
+    ]
+   },
+   "verify": "Open **Monitoring > Access Tracker** and tell us the time of a recent request.",
+   "undo": "Disable the export filters and remove the target.",
+   "siem": {
+    "splunk": [
+     "SC4S creates `aruba:clearpass` sourcetypes for each event type. Use the standard format, not CEF."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its rules and parser, but collect with the **Common Event Format (CEF) via AMA** connector. The vendor-specific AMA connectors are marked deprecated."
+    ]
+   },
+   "port": 1529,
+   "proto": "UDP",
+   "filter": "DeviceVendor == \"Aruba Networks\"",
+   "vp": [
+    "Auto-Detect",
+    "Auto-Detect",
+    "CEF"
+   ],
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "duo",
+   "name": "Cisco Duo",
+   "category": "Identity",
+   "match": "\\bduo\\b",
+   "team": "Identity administrator",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "DUO_AUTH",
+    "xsiam": "duo_duo_raw",
+    "splunk": "cisco:duo:authentication",
+    "sentinel": "DuoAuthentication_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In the Duo Admin Panel, open **Applications > Protect an Application** and add **Admin API**. This needs an Owner.",
+       "Select only **Grant read log**. Add **Grant read information** if user details are in scope.",
+       "Copy the integration key, secret key and API host name.",
+       "Restrict the application to our collector addresses if your plan supports it.",
+       "Send the values through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The Admin API application is listed with read permissions only.",
+   "undo": "Delete the Admin API application.",
+   "siem": {
+    "secops": [
+     "Create a third-party API feed with the keys and host name."
+    ],
+    "xsiam": [
+     "Add the Duo event collector with the keys and host name."
+    ],
+    "splunk": [
+     "Install the Cisco Security Cloud or Duo add-on and add the keys and host name."
+    ],
+    "sentinel": [
+     "Install the Cisco Duo Security solution. Authentication, activity and telephony logs have separate connectors and tables."
+    ]
+   },
+   "cred": "Integration key, secret key and API host name",
+   "perm": {
+    "default": "Admin API with Grant read log only"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "ise",
+   "name": "Cisco ISE",
+   "category": "Identity",
+   "match": "\\bise\\b|identity services engine",
+   "team": "Network access team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "CISCO_ISE",
+    "xsiam": "cisco_ise_raw",
+    "splunk": "cisco:ise:syslog",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Open **Administration > System > Logging > Remote Logging Targets** and add `SIEM` with address `{{collector}}`, UDP, port {{port}}.",
+       "Set the maximum length to 8192 and the facility to LOCAL6.",
+       "Open **Logging Categories**. Add the target to Passed Authentications, Failed Attempts, RADIUS Accounting, Administrative and Operational Audit, and Posture if used.",
+       "Save each category."
+      ]
+     ]
+    ]
+   },
+   "verify": "Open **Operations > RADIUS > Live Logs** and tell us the time of a recent authentication.",
+   "undo": "Remove the target from each category, then delete it.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Cisco ISE. SC4S joins multi-part messages before sending them."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its parser, and collect with the **Syslog via AMA** connector. Set the facility and severity in the data collection rule."
+    ]
+   },
+   "port": 1526,
+   "proto": "UDP",
+   "filter": "ProcessName startswith \"CISE\"",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "cyberark",
+   "name": "CyberArk Vault",
+   "match": "cyber-?ark",
+   "team": "Privileged access team",
+   "kind": {
+    "xsiam": "syslog",
+    "secops": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "port": 1518,
+   "proto": "TCP",
+   "label": {
+    "xsiam": "cyber_ark_vault_raw",
+    "secops": "CYBERARK",
+    "splunk": "cyberark:epv:cef",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "n",
+      "This change restarts the Vault service, and privileged password access stops while it restarts. Schedule a maintenance window and tell users."
+     ],
+     [
+      "ol",
+      [
+       "On the primary Vault server, open the `Conf` folder of the PrivateArk Server installation and back up `DBParm.ini`.",
+       "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+       "Confirm the translator file exists in the `Syslog` folder of the installation.",
+       "Confirm the Vault firewall allows outbound traffic to the collector.",
+       "Restart the PrivateArk Server service.",
+       "Repeat on the disaster recovery Vault, so logging continues after a failover."
+      ]
+     ],
+     [
+      "c",
+      "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\XSIAM.xsl\nSyslogMessageCodeFilter=0-999"
+     ],
+     [
+      "p",
+      "The translator file produces CEF messages in the form {{siem}} expects."
+     ]
+    ],
+    "secops": [
+     [
+      "n",
+      "This change restarts the Vault service, and privileged password access stops while it restarts. Schedule a maintenance window and tell users."
+     ],
+     [
+      "ol",
+      [
+       "On the primary Vault server, open the `Conf` folder of the PrivateArk Server installation and back up `DBParm.ini`.",
+       "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+       "Confirm the translator file exists in the `Syslog` folder of the installation.",
+       "Confirm the Vault firewall allows outbound traffic to the collector.",
+       "Restart the PrivateArk Server service.",
+       "Repeat on the disaster recovery Vault, so logging continues after a failover."
+      ]
+     ],
+     [
+      "c",
+      "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\Arcsight.sample.xsl\nSyslogMessageCodeFilter=0-999"
+     ],
+     [
+      "p",
+      "The translator file produces CEF messages in the form {{siem}} expects."
+     ]
+    ],
+    "splunk": [
+     [
+      "n",
+      "This change restarts the Vault service, and privileged password access stops while it restarts. Schedule a maintenance window and tell users."
+     ],
+     [
+      "ol",
+      [
+       "On the primary Vault server, open the `Conf` folder of the PrivateArk Server installation and back up `DBParm.ini`.",
+       "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+       "Confirm the translator file exists in the `Syslog` folder of the installation.",
+       "Confirm the Vault firewall allows outbound traffic to the collector.",
+       "Restart the PrivateArk Server service.",
+       "Repeat on the disaster recovery Vault, so logging continues after a failover."
+      ]
+     ],
+     [
+      "c",
+      "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\SplunkCIM.xsl\nSyslogMessageCodeFilter=0-999"
+     ],
+     [
+      "p",
+      "The translator file produces CEF messages in the form {{siem}} expects."
+     ]
+    ],
+    "sentinel": [
+     [
+      "n",
+      "This change restarts the Vault service, and privileged password access stops while it restarts. Schedule a maintenance window and tell users."
+     ],
+     [
+      "ol",
+      [
+       "On the primary Vault server, open the `Conf` folder of the PrivateArk Server installation and back up `DBParm.ini`.",
+       "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+       "Confirm the translator file exists in the `Syslog` folder of the installation.",
+       "Confirm the Vault firewall allows outbound traffic to the collector.",
+       "Restart the PrivateArk Server service.",
+       "Repeat on the disaster recovery Vault, so logging continues after a failover."
+      ]
+     ],
+     [
+      "c",
+      "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\Arcsight.sample.xsl\nSyslogMessageCodeFilter=0-999"
+     ],
+     [
+      "p",
+      "The translator file produces CEF messages in the form {{siem}} expects."
+     ]
+    ]
+   },
+   "verify": "Sign in to PVWA and retrieve a test password. Send us the time and the account name, not the password.",
+   "undo": "Restore the saved `DBParm.ini` and restart the PrivateArk Server service.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for CyberArk."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its rules and parser, but collect with the **Common Event Format (CEF) via AMA** connector. The vendor-specific AMA connectors are marked deprecated."
+    ]
+   },
+   "vp": [
+    "Auto-Detect",
+    "Auto-Detect",
+    "CEF"
+   ],
+   "filter": "DeviceVendor == \"Cyber-Ark\"",
+   "category": "Identity",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "entra",
+   "name": "Microsoft Entra ID",
+   "match": "entra|azure ad\\b",
+   "team": "Identity administrator",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "xsiam": "msft_azure_ad_raw",
+    "secops": "AZURE_AD",
+    "splunk": "azure:monitor:aad",
+    "sentinel": "SigninLogs"
+   },
+   "cred": {
+    "default": "Entra ID app: tenant ID, client ID, client secret",
+    "sentinel": "None. The connector is authorized in the portal."
+   },
+   "perm": {
+    "xsiam": "Microsoft Graph (application): AuditLog.Read.All, Directory.Read.All",
+    "secops": "Microsoft Graph (application): AuditLog.Read.All, Directory.Read.All, SecurityEvents.Read.All",
+    "splunk": "Microsoft Graph (application): AuditLog.Read.All, Directory.Read.All",
+    "sentinel": "An Entra ID administrator who can create diagnostic settings"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Confirm the tenant has an Entra ID P1 or P2 license, which sign-in log access through the API needs.",
+       "In the Entra admin center, open **App registrations > New registration**. Name it `SIEM-{{siem}}-Entra`, single tenant.",
+       "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Add the permissions listed in the access request.",
+       "Select **Grant admin consent**.",
+       "Create a client secret and record its expiry date.",
+       "Send the tenant ID, client ID and secret through the agreed secure channel."
+      ]
+     ],
+     [
+      "n",
+      "For a large tenant, Microsoft Graph rate limits can delay logs. Azure Event Hub is the better production route, so agree the method with our engineer before creating the app."
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Confirm the tenant has an Entra ID P1 or P2 license, which sign-in log access through the API needs.",
+       "In the Entra admin center, open **App registrations > New registration**. Name it `SIEM-{{siem}}-Entra`, single tenant.",
+       "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Add the permissions listed in the access request.",
+       "Select **Grant admin consent**.",
+       "Create a client secret and record its expiry date.",
+       "Send the tenant ID, client ID and secret through the agreed secure channel."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Confirm the tenant has an Entra ID P1 or P2 license, which sign-in log access through the API needs.",
+       "In the Entra admin center, open **App registrations > New registration**. Name it `SIEM-{{siem}}-Entra`, single tenant.",
+       "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Add the permissions listed in the access request.",
+       "Select **Grant admin consent**.",
+       "Create a client secret and record its expiry date.",
+       "Send the tenant ID, client ID and secret through the agreed secure channel."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "p",
+      "No app registration, secret or API permission is needed. Microsoft Sentinel uses its built-in connector."
+     ],
+     [
+      "ol",
+      [
+       "Confirm the tenant has an Entra ID P1 or P2 license.",
+       "Confirm who can create Entra ID diagnostic settings. This needs a Security Administrator.",
+       "Join a short session with our engineer to enable the Microsoft Entra ID connector and choose the log types."
+      ]
+     ]
+    ]
+   },
+   "verify": "On the API permissions page, every permission shows a granted status.",
+   "undo": "Delete the app registration. This ends access immediately.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Microsoft Cloud Services for Event Hub collection, or the Microsoft Azure add-on for API collection. Agree one method."
+    ],
+    "sentinel": [
+     "Install the Microsoft Entra ID solution and enable sign-in, audit, non-interactive and service principal logs in the connector.",
+     "Audit events use the separate table `AuditLogs`."
+    ]
+   },
+   "method": {
+    "sentinel": "Built-in connector"
+   },
+   "category": "Identity",
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ]
+  },
+  {
+   "id": "okta",
+   "name": "Okta",
+   "match": "okta",
+   "team": "Identity administrator",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "xsiam": "okta_sso_raw",
+    "secops": "OKTA",
+    "splunk": "OktaIM2:log",
+    "sentinel": "OktaV2_CL"
+   },
+   "cred": "Okta domain and API token",
+   "perm": {
+    "xsiam": "Token created by a dedicated service user with the Read-Only Administrator role",
+    "secops": "Token created by a dedicated service user with the Read-Only Administrator role",
+    "splunk": "Token created by a dedicated service user with the Read-Only Administrator role",
+    "sentinel": "Token created by a dedicated service user with the Read-Only Administrator role"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Create a service user named `siem-reader` and assign only the Read-Only Administrator role.",
+       "Sign in as that user. An API token inherits the permissions of the user who creates it.",
+       "Go to **Security > API > Tokens > Create token** and name it `SIEM-{{siem}}`.",
+       "Copy the token when it is shown, because it is displayed only once.",
+       "If network zones restrict API access, tell us before we test so the allowed addresses can be agreed.",
+       "Send the Okta domain and token through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The token appears as active under **Security > API > Tokens**.",
+   "undo": "Revoke the token and deactivate the service user.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Okta Identity Cloud and add the Okta domain and token.",
+     "Create a log input. Add user, group and app inputs only if the SOC will use them."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "category": "Identity",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "linux",
+   "name": "Linux servers",
+   "match": "linux|rhel|ubuntu|centos|debian|red ?hat|unix",
+   "team": "Linux team",
+   "kind": {
+    "xsiam": "agent",
+    "secops": "agent",
+    "splunk": "agent",
+    "sentinel": "agent"
+   },
+   "label": {
+    "xsiam": "linux_linux_raw",
+    "secops": "NIX_SYSTEM",
+    "splunk": "linux_secure",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "These settings make Linux record the events we need. The agent itself is covered in the agent deployment guide."
+     ],
+     [
+      "ol",
+      [
+       "Confirm authentication logs are written: `/var/log/secure` on RHEL-family hosts, or `/var/log/auth.log` on Debian and Ubuntu. If neither file exists, install `rsyslog`.",
+       "Confirm `auditd` is installed and running: `sudo systemctl status auditd`.",
+       "Confirm the clock is synchronized: `timedatectl`.",
+       "Confirm log rotation keeps at least seven days, so a collection outage does not lose data."
+      ]
+     ]
+    ]
+   },
+   "verify": "Run `logger -p auth.info \"SIEM onboarding test\"`, then check that the line appears in the authentication log.",
+   "undo": "Remove the agent through your deployment tool. No other setting needs to be reversed.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Unix and Linux.",
+     "Authentication logs use `linux_secure` and audit logs use `linux:audit`. Enable only the inputs in scope."
+    ],
+    "sentinel": [
+     "Use the **Syslog via AMA** connector on each host, with the auth and authpriv facilities at Info.",
+     "Audit log files need a separate custom text log rule, or forwarding through syslog."
+    ]
+   },
+   "filter": "Facility in (\"auth\", \"authpriv\")",
+   "category": "Operating systems",
+   "os": "linux",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "win",
+   "name": "Windows servers",
+   "match": "windows|domain controller|active directory|\\bad\\b|\\bdc\\b",
+   "team": "Windows team",
+   "kind": {
+    "xsiam": "agent",
+    "secops": "agent",
+    "splunk": "agent",
+    "sentinel": "agent"
+   },
+   "label": {
+    "xsiam": "xdr_data",
+    "secops": "WINEVTLOG",
+    "splunk": "XmlWinEventLog",
+    "sentinel": "SecurityEvent"
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "These settings make Windows record the events we need. The agent itself is covered in the agent deployment guide."
+     ],
+     [
+      "ol",
+      [
+       "Create a Group Policy Object named `SIEM-Audit-Policy` and link it to a pilot OU first.",
+       "Enable **Audit: Force audit policy subcategory settings** under Security Options.",
+       "Under **Advanced Audit Policy Configuration**, set the subcategories in the table below.",
+       "Set the Security log maximum size to at least 1 GB on domain controllers and 256 MB on member servers, if disk space allows.",
+       "Enable **Turn on PowerShell Script Block Logging** under Administrative Templates > Windows PowerShell.",
+       "Run `gpupdate /force` on a pilot server, then widen the link after 48 hours without problems."
+      ]
+     ],
+     [
+      "t",
+      [
+       "Subcategory",
+       "Success",
+       "Failure",
+       "Applies to"
+      ],
+      [
+       [
+        "Credential Validation",
+        "Yes",
+        "Yes",
+        "Domain controllers"
+       ],
+       [
+        "Kerberos Authentication Service",
+        "Yes",
+        "Yes",
+        "Domain controllers"
+       ],
+       [
+        "Kerberos Service Ticket Operations",
+        "Yes",
+        "Yes",
+        "Domain controllers"
+       ],
+       [
+        "Directory Service Changes",
+        "Yes",
+        "No",
+        "Domain controllers"
+       ],
+       [
+        "Logon, Special Logon",
+        "Yes",
+        "Yes",
+        "All servers"
+       ],
+       [
+        "User Account and Security Group Management",
+        "Yes",
+        "Yes",
+        "All servers"
+       ],
+       [
+        "Process Creation",
+        "Yes",
+        "No",
+        "All servers"
+       ],
+       [
+        "Audit Policy Change",
+        "Yes",
+        "Yes",
+        "All servers"
+       ]
+      ]
+     ],
+     [
+      "n",
+      "Command lines and script blocks can contain passwords. Confirm that your data owner accepts this before enabling script block logging."
+     ]
+    ]
+   },
+   "verify": "Run `auditpol /get /category:*` on one server of each role and send us the output.",
+   "undo": "Unlink the GPO and run `gpupdate /force`. Remove the agent through your deployment tool.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Microsoft Windows on the forwarders, indexers and search heads.",
+     "Set `renderXml = true` for the Security, System and PowerShell inputs."
+    ],
+    "sentinel": [
+     "Use the **Windows Security Events via AMA** connector. Choose the Common event set to start, then adjust it with the client.",
+     "PowerShell operational events need the separate Windows Event collection rule."
+    ]
+   },
+   "category": "Operating systems",
+   "os": "win",
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ]
+  },
+  {
+   "id": "tenable",
+   "name": "Tenable Vulnerability Management",
+   "match": "tenable|nessus",
+   "team": "Vulnerability management team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "method": {
+    "xsiam": "Cloud API",
+    "secops": "Cloud Storage feed",
+    "splunk": "Cloud API",
+    "sentinel": "Cloud API"
+   },
+   "label": {
+    "xsiam": "tenable_io_raw",
+    "secops": "TENABLE_IO",
+    "splunk": "tenable:io:vuln",
+    "sentinel": "Tenable_VM_Vuln_CL"
+   },
+   "cred": "API access key and secret key",
+   "perm": {
+    "xsiam": "Dedicated user with the role needed for exports. Tenable export access may need Administrator.",
+    "secops": "Dedicated user with the Administrator role, which Google’s guide specifies for exports",
+    "splunk": "Dedicated user with the role needed for exports. Tenable export access may need Administrator.",
+    "sentinel": "Dedicated user with the role needed for exports. Tenable export access may need Administrator."
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Create a dedicated Tenable user for this project. Do not use a person’s account.",
+       "Sign in as that user and open **My Account > API Keys**.",
+       "Select **Generate**. This replaces any keys that user already has.",
+       "Copy the access key and secret key, which are shown only once.",
+       "Send the keys through the agreed secure channel."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Create a dedicated Tenable user for this project. Do not use a person’s account.",
+       "Sign in as that user and open **My Account > API Keys**.",
+       "Select **Generate**. This replaces any keys that user already has.",
+       "Copy the access key and secret key, which are shown only once.",
+       "Agree where the export job will run. Google’s documented method uses a Cloud Run job that writes to a Cloud Storage bucket in your Google Cloud project.",
+       "Send the keys through the agreed secure channel."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Create a dedicated Tenable user for this project. Do not use a person’s account.",
+       "Sign in as that user and open **My Account > API Keys**.",
+       "Select **Generate**. This replaces any keys that user already has.",
+       "Copy the access key and secret key, which are shown only once.",
+       "Send the keys through the agreed secure channel."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Create a dedicated Tenable user for this project. Do not use a person’s account.",
+       "Sign in as that user and open **My Account > API Keys**.",
+       "Select **Generate**. This replaces any keys that user already has.",
+       "Copy the access key and secret key, which are shown only once.",
+       "Send the keys through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The user shows a recent API key under **Settings > Access Control > Users**.",
+   "undo": "Delete the dedicated user, which revokes its keys.",
+   "siem": {
+    "xsiam": [
+     "Add the Tenable Vulnerability Management connector and set the collection interval for assets and vulnerabilities."
+    ],
+    "secops": [
+     "Build the export job, bucket and schedule from Google’s Tenable guide, then create a Google Cloud Storage V2 feed.",
+     "Allow engineering time for this. The SOW lists it as a direct API feed."
+    ],
+    "splunk": [
+     "Install the Tenable add-on for Splunk and add the access and secret keys."
+    ],
+    "sentinel": [
+     "Install the Tenable solution and deploy its Vulnerability Management connector. Confirm on its page that it uses the Logs Ingestion API."
+    ]
+   },
+   "category": "Security tools",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "esxi",
+   "name": "VMware ESXi",
+   "match": "\\besxi?\\b|vmware|vsphere",
+   "team": "Virtualization team",
+   "kind": {
+    "xsiam": "syslog",
+    "secops": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "port": 1514,
+   "proto": "TCP",
+   "label": {
+    "xsiam": "vmware_esxi_raw",
+    "secops": "VMWARE_ESX",
+    "splunk": "vmware:esxlog:*",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "Run on each ESXi host over SSH, or set `Syslog.global.logHost` through a host profile."
+     ],
+     [
+      "c",
+      "esxcli system syslog config get\nesxcli system syslog config set --loghost='tcp://{{collector}}:{{port}}'\nesxcli system syslog reload\nesxcli network firewall ruleset set --ruleset-id=syslog --enabled=true\nesxcli network firewall refresh"
+     ],
+     [
+      "n",
+      "The `set` command replaces the current log host. If the first command shows an existing one, list both, separated by a comma."
+     ]
+    ]
+   },
+   "verify": "Run `esxcli system syslog mark --message=\"SIEM onboarding test\"` and send us the time you ran it.",
+   "undo": "Set `--loghost` back to the value from the first command, then reload.",
+   "siem": {
+    "splunk": [
+     "Install the VMware ESXi logs add-on.",
+     "If SC4S labels these as `nix:syslog`, set a dedicated VMware port in the SC4S environment file."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its parser, and collect with the **Syslog via AMA** connector. Set the facility and severity in the data collection rule."
+    ]
+   },
+   "filter": "HostName in~ (\"ESXI-HOST-1\")",
+   "category": "Virtualization",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "vcenter",
+   "name": "VMware vCenter",
+   "category": "Virtualization",
+   "match": "vcenter",
+   "team": "Virtualization team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "VMWARE_VCENTER",
+    "xsiam": "vmware_vcenter_raw",
+    "splunk": "vmware:vclog:*",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Open the vCenter Server Management Interface at `https://VCENTER:5480` and select **Syslog**.",
+       "Select **Configure** and add `{{collector}}`, protocol UDP, port {{port}}.",
+       "Send a test message and save.",
+       "In the vSphere Client, confirm that `vpxd.event.syslog.enabled` is true, so events are included."
+      ]
+     ]
+    ]
+   },
+   "verify": "The test message is sent without an error. Tell us the time.",
+   "undo": "Remove the syslog entry.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for VMware vCenter logs."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its parser, and collect with the **Syslog via AMA** connector. Set the facility and severity in the data collection rule."
+    ]
+   },
+   "port": 1531,
+   "proto": "UDP",
+   "filter": "HostName in~ (\"VCENTER-1\")",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "web",
+   "name": "Apache or NGINX web server",
+   "category": "Web and database servers",
+   "match": "apache|nginx|web server",
+   "team": "Web platform team",
+   "kind": {
+    "secops": "agent",
+    "xsiam": "agent",
+    "splunk": "agent",
+    "sentinel": "agent"
+   },
+   "label": {
+    "secops": "NGINX",
+    "xsiam": "nginx_nginx_raw",
+    "splunk": "nginx:plus:access",
+    "sentinel": "NGINX_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Confirm access and error logging is on for every site in scope.",
+       "Use the combined log format, and add the original client address if the server is behind a proxy.",
+       "Confirm that URLs do not carry passwords or session tokens. If they do, tell us before collection starts.",
+       "Confirm rotation keeps at least seven days."
+      ]
+     ]
+    ]
+   },
+   "verify": "Request a test page and confirm a new line in the access log.",
+   "undo": "Remove the collection rule. No server setting needs to change.",
+   "siem": {
+    "secops": [
+     "Use `NGINX` or `APACHE` to match the product."
+    ],
+    "xsiam": [
+     "Add a Filebeat profile. NGINX uses `nginx_nginx_raw` and Apache uses `apache_httpd_raw`."
+    ],
+    "splunk": [
+     "Install the NGINX or Apache add-on that matches the product and add monitor inputs."
+    ],
+    "sentinel": [
+     "Create a **Custom Logs via AMA** rule. The older NGINX and Apache connectors are deprecated."
+    ]
+   },
+   "os": "linux",
+   "path": "/var/log/nginx/*.log or /var/log/httpd/*_log",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "iis",
+   "name": "Microsoft IIS",
+   "category": "Web and database servers",
+   "match": "\\biis\\b",
+   "team": "Web platform team",
+   "kind": {
+    "secops": "agent",
+    "xsiam": "agent",
+    "splunk": "agent",
+    "sentinel": "agent"
+   },
+   "label": {
+    "secops": "IIS",
+    "xsiam": "iis_iis_raw",
+    "splunk": "ms:iis:auto",
+    "sentinel": "W3CIISLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In IIS Manager, open **Logging** at server level and set the format to W3C.",
+       "Select these fields as a minimum: date, time, c-ip, cs-username, s-ip, s-port, cs-method, cs-uri-stem, cs-uri-query, sc-status, sc-bytes, time-taken, cs(User-Agent) and cs(Referer).",
+       "If the server is behind a load balancer, add a custom field for `X-Forwarded-For`.",
+       "Roll logs over daily and delete old files on a schedule."
+      ]
+     ]
+    ]
+   },
+   "verify": "Browse to the site and confirm a new line in the log file.",
+   "undo": "Restore the previous field selection and remove the collection rule.",
+   "siem": {
+    "secops": [
+     "Confirm the file receiver on these hosts uses the label `IIS`."
+    ],
+    "xsiam": [
+     "Add a Filebeat profile for the IIS log path with vendor `iis` and product `iis`."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for Microsoft IIS and add a monitor input for the log path."
+    ],
+    "sentinel": [
+     "Create an **IIS logs** data collection rule and assign the web servers."
+    ]
+   },
+   "os": "win",
+   "path": "C:\\inetpub\\logs\\LogFiles\\*\\*.log",
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ]
+  },
+  {
+   "id": "mssql",
+   "name": "Microsoft SQL Server",
+   "category": "Web and database servers",
+   "match": "sql server|mssql",
+   "team": "Database team",
+   "kind": {
+    "secops": "agent",
+    "xsiam": "agent",
+    "splunk": "agent",
+    "sentinel": "agent"
+   },
+   "label": {
+    "secops": "MICROSOFT_SQL",
+    "xsiam": "microsoft_windows_raw",
+    "splunk": "mssql:audit",
+    "sentinel": "Event"
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "This writes audit events to the Windows Application log. Agree the scope first, because auditing busy tables can affect performance."
+     ],
+     [
+      "c",
+      "USE master;\nCREATE SERVER AUDIT SIEM_Audit TO APPLICATION_LOG WITH (QUEUE_DELAY = 1000, ON_FAILURE = CONTINUE);\nCREATE SERVER AUDIT SPECIFICATION SIEM_Server_Spec FOR SERVER AUDIT SIEM_Audit\n  ADD (FAILED_LOGIN_GROUP),\n  ADD (SUCCESSFUL_LOGIN_GROUP),\n  ADD (SERVER_ROLE_MEMBER_CHANGE_GROUP),\n  ADD (DATABASE_ROLE_MEMBER_CHANGE_GROUP),\n  ADD (SERVER_PERMISSION_CHANGE_GROUP),\n  ADD (AUDIT_CHANGE_GROUP)\n  WITH (STATE = ON);\nALTER SERVER AUDIT SIEM_Audit WITH (STATE = ON);"
+     ]
+    ]
+   },
+   "verify": "Attempt a sign-in with a wrong password and find event 33205 in the Application log.",
+   "undo": "Set both the specification and audit to `STATE = OFF`, then drop them.",
+   "siem": {
+    "secops": [
+     "Collect the Windows Application channel on these hosts and route SQL audit events to `MICROSOFT_SQL`."
+    ],
+    "xsiam": [
+     "Collect event 33205 from the Application log through the collector profile. Confirm the dataset after the first events."
+    ],
+    "splunk": [
+     "Install the Splunk Add-on for Microsoft SQL Server."
+    ],
+    "sentinel": [
+     "Collect the Application log with event 33205 through a Windows event rule, and install the SQL Server audit solution for its parser."
+    ]
+   },
+   "os": "win",
+   "path": "Windows Application log, event ID 33205",
+   "filter": "EventID == 33205",
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ]
+  },
+  {
+   "id": "ios",
+   "name": "Cisco IOS switches and routers",
+   "category": "Web and network",
+   "match": "\\bios(-?xe)?\\b|catalyst|nexus|cisco (switch|router)|switches|routers",
+   "team": "Network team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "CISCO_IOS",
+    "xsiam": "cisco_catalyst_raw",
+    "splunk": "cisco:ios",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "c",
+      "configure terminal\nservice timestamps log datetime msec localtime show-timezone\nlogging host {{collector}} transport udp port {{port}}\nlogging trap informational\nlogging source-interface Loopback0\nlogging origin-id hostname\nlogin on-failure log\nlogin on-success log\narchive\n log config\n  logging enable\n  notify syslog\n  hidekeys\nend\nwrite memory"
+     ],
+     [
+      "p",
+      "Change `Loopback0` to the interface you use for management. NX-OS uses a different syntax, so ask us for it if Nexus is in scope."
+     ]
+    ]
+   },
+   "verify": "Run `show logging` and confirm the host is listed.",
+   "undo": "Run `no logging host` followed by the collector address, then `write memory`.",
+   "siem": {
+    "splunk": [
+     "Install the Cisco Networks add-on that SC4S lists for this source."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its parser, and collect with the **Syslog via AMA** connector. Set the facility and severity in the data collection rule."
+    ]
+   },
+   "port": 1524,
+   "proto": "UDP",
+   "filter": "SyslogMessage has \"%\"",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "meraki",
+   "name": "Cisco Meraki",
+   "category": "Web and network",
+   "match": "meraki",
+   "team": "Network team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "CISCO_MERAKI",
+    "xsiam": "cisco_meraki_raw",
+    "splunk": "meraki",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In the Meraki dashboard, open **Network-wide > General** for each network.",
+       "Under **Reporting**, add a syslog server with address `{{collector}}` and port {{port}}.",
+       "Select the roles in scope, such as security events, flows, URLs and event logs. Flows and URLs create most of the volume.",
+       "On **Security & SD-WAN > Firewall**, enable logging on the rules in scope.",
+       "Save. Repeat for each network, or use a template."
+      ]
+     ]
+    ]
+   },
+   "verify": "Open **Network-wide > Event log** and tell us the time of a recent event.",
+   "undo": "Remove the syslog server from each network.",
+   "siem": {
+    "splunk": [
+     "Install the Cisco Meraki add-on for Splunk."
+    ],
+    "sentinel": [
+     "For API collection, use the **Cisco Meraki Events (using REST API)** connector. For syslog, use **Syslog via AMA**. Choose one, to avoid duplicates."
+    ]
+   },
+   "port": 1525,
+   "proto": "UDP",
+   "filter": "SyslogMessage has_any (\"flows\", \"urls\", \"security_event\")",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "umbrella",
+   "name": "Cisco Umbrella",
+   "category": "Web and network",
+   "match": "umbrella|opendns",
+   "team": "Network team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "UMBRELLA_DNS",
+    "xsiam": "cisco_umbrella_raw",
+    "splunk": "cisco:umbrella:dns",
+    "sentinel": "CiscoUmbrellaDNS_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In the Umbrella dashboard, open **Admin > Log Management**.",
+       "Choose a Cisco-managed S3 bucket, or your own bucket if policy requires it.",
+       "Set the region and the shortest retention that meets your needs.",
+       "Copy the bucket path, access key and secret when they are shown.",
+       "Send the values through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "Log Management shows a recent successful upload.",
+   "undo": "Turn off log export and rotate the keys.",
+   "siem": {
+    "secops": [
+     "Create an Amazon S3 V2 feed. DNS, proxy, IP and firewall logs use separate `UMBRELLA_` labels and feeds."
+    ],
+    "xsiam": [
+     "Add the Cisco Umbrella content and collect from the S3 bucket."
+    ],
+    "splunk": [
+     "Install the Cisco Umbrella add-on, or use the Splunk Add-on for AWS with an S3 input."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated. Proxy and firewall logs use separate `CiscoUmbrella` tables."
+    ]
+   },
+   "cred": "S3 bucket path, access key and secret",
+   "perm": {
+    "default": "Read access to the Umbrella log bucket"
+   },
+   "method": {
+    "default": "S3 bucket"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "netscaler",
+   "name": "Citrix NetScaler ADC",
+   "category": "Web and network",
+   "match": "netscaler|citrix",
+   "team": "Application delivery team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "CITRIX_NETSCALER",
+    "xsiam": "citrix_adc_raw",
+    "splunk": "citrix:netscaler:syslog",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "c",
+      "add audit syslogAction SIEM_act {{collector}} -serverPort {{port}} -logLevel ALL -dateFormat MMDDYYYY -timeZone GMT_TIME\nadd audit syslogPolicy SIEM_pol true SIEM_act\nbind audit syslogGlobal -policyName SIEM_pol -priority 100\nsave ns config"
+     ],
+     [
+      "p",
+      "Check the binding command against your firmware version, because older versions use `bind system global`."
+     ]
+    ]
+   },
+   "verify": "Run `show audit syslogAction SIEM_act` and sign in once to create an event.",
+   "undo": "Unbind the policy, remove the policy and action, then save.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Citrix NetScaler."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its parser, and collect with the **Syslog via AMA** connector. Set the facility and severity in the data collection rule."
+    ]
+   },
+   "port": 1528,
+   "proto": "UDP",
+   "filter": "SyslogMessage has \"PPE-\"",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "cloudflare",
+   "name": "Cloudflare",
+   "match": "cloudflare",
+   "team": "Application security team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "method": {
+    "xsiam": "HTTP push",
+    "secops": "Cloud Storage feed",
+    "splunk": "HTTP push",
+    "sentinel": "Azure Blob container"
+   },
+   "label": {
+    "xsiam": "cloudflare_waf_raw",
+    "secops": "CLOUDFLARE",
+    "splunk": "cloudflare:json",
+    "sentinel": "CloudflareV2_CL"
+   },
+   "cred": "Logpush job created by the Cloudflare administrator",
+   "perm": {
+    "xsiam": "No access needed to Cloudflare. We provide the receiving URL and key.",
+    "secops": "Cloudflare’s Logpush service account: write access to the bucket. Google SecOps: read access to the bucket.",
+    "splunk": "No access needed to Cloudflare. We provide the receiving URL and key.",
+    "sentinel": "Logpush: write access to one Azure Blob container. The connector reads from that container."
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "p",
+      "Logpush needs a Cloudflare Enterprise plan."
+     ],
+     [
+      "ol",
+      [
+       "Wait for our engineer to send the receiving URL and key through the secure channel.",
+       "In Cloudflare, open **Logs > Logpush** for the zone and create a job with an HTTP destination.",
+       "Enter the URL, with the key as the `Authorization` header.",
+       "Select HTTP requests and Firewall events, with the fields our engineer lists.",
+       "Save, then repeat for each zone in scope."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "p",
+      "Logpush needs a Cloudflare Enterprise plan."
+     ],
+     [
+      "ol",
+      [
+       "Create a Cloud Storage bucket used only for these logs, with a lifecycle rule that deletes files after seven days.",
+       "Grant Cloudflare’s Logpush service account, shown in the Logpush setup, write access to that bucket only.",
+       "In Cloudflare, open **Logs > Logpush** for the zone and create a job that sends to the bucket.",
+       "Complete the ownership check that Cloudflare writes to the bucket.",
+       "Select HTTP requests and Firewall events, with the fields our engineer lists.",
+       "Grant the Google SecOps service account our engineer provides read access to the bucket.",
+       "Repeat for each zone in scope."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "p",
+      "Logpush needs a Cloudflare Enterprise plan."
+     ],
+     [
+      "ol",
+      [
+       "Wait for our engineer to send the HEC address and token through the agreed secure channel.",
+       "In Cloudflare, open **Logs > Logpush** for the zone and create a job with the Splunk destination.",
+       "Enter the HEC address, token and sourcetype we provide.",
+       "Select HTTP requests and Firewall events, with the fields our engineer lists.",
+       "Repeat for each zone in scope."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "p",
+      "Logpush needs a Cloudflare Enterprise plan."
+     ],
+     [
+      "ol",
+      [
+       "Create an Azure storage account and container used only for these logs, with a lifecycle rule that deletes files after seven days.",
+       "In Cloudflare, open **Logs > Logpush** for the zone and create a job with the Azure Blob destination.",
+       "Complete the ownership check that Cloudflare writes to the container.",
+       "Select HTTP requests and Firewall events, with the fields our engineer lists.",
+       "Repeat for each zone in scope."
+      ]
+     ]
+    ]
+   },
+   "verify": "The Logpush job shows a recent successful push.",
+   "undo": "Disable the Logpush job. Site traffic is not affected.",
+   "siem": {
+    "xsiam": [
+     "Create a custom HTTP log collector and copy its URL and key.",
+     "Install the Cloudflare WAF content for parsing and modeling."
+    ],
+    "secops": [
+     "Create a Google Cloud Storage V2 feed for the bucket.",
+     "Google lists both `CLOUDFLARE` and `CLOUDFLARE_WAF`. Check that firewall events parse under the label chosen."
+    ],
+    "splunk": [
+     "Install the Cloudflare app for Splunk.",
+     "Create an HEC token for Logpush and share the HEC URL and token through the secure channel."
+    ],
+    "sentinel": [
+     "Install the Cloudflare solution and use the **Using Blob Container** connector. The older function-based connector is deprecated."
+    ]
+   },
+   "category": "Web and network",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "corelight",
+   "name": "Corelight or Zeek sensor",
+   "category": "Web and network",
+   "match": "corelight|\\bzeek\\b|\\bbro\\b",
+   "team": "Network security team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "CORELIGHT",
+    "xsiam": "corelight_zeek_raw",
+    "splunk": "corelight_conn",
+    "sentinel": "Corelight_v2_conn_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In the sensor or Fleet Manager, open **Sensor > Export**.",
+       "Enable **Export to Syslog** with server `{{collector}}:{{port}}`, TCP and the default RFC 5424 format.",
+       "Exclude noisy logs that are not in scope. Agree the list with our engineer.",
+       "Apply changes."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "In the sensor or Fleet Manager, open **Sensor > Export**.",
+       "Enable **Export to Splunk HEC** with the URL and token we provide.",
+       "Exclude noisy logs that are not in scope. Agree the list with our engineer.",
+       "Apply changes."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "In the sensor or Fleet Manager, open **Sensor > Export**.",
+       "Enable the Microsoft Sentinel export with the workspace details we provide.",
+       "Exclude noisy logs that are not in scope. Agree the list with our engineer.",
+       "Apply changes."
+      ]
+     ]
+    ]
+   },
+   "verify": "The export status shows a recent successful send.",
+   "undo": "Disable the export and apply changes.",
+   "siem": {
+    "splunk": [
+     "Install the Corelight app and add-on, and create an HEC token for the sensors."
+    ],
+    "sentinel": [
+     "Install the Corelight solution. Each Zeek log type has its own table, so confirm the current version prefix in the workspace."
+    ]
+   },
+   "port": 1530,
+   "proto": "TCP",
+   "vp": [
+    "corelight",
+    "zeek",
+    "CORELIGHT"
+   ],
+   "method": {
+    "splunk": "HTTP push",
+    "sentinel": "HTTP push"
+   },
+   "cred": "None from the client. We provide the receiving address and key.",
+   "perm": {
+    "default": "No access needed to the sensor"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ]
+  },
+  {
+   "id": "f5",
+   "name": "F5 BIG-IP",
+   "category": "Web and network",
+   "match": "\\bf5\\b|big-?ip",
+   "team": "Application delivery team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "F5_BIGIP_LTM",
+    "xsiam": "f5_ltm_raw",
+    "splunk": "f5:bigip:syslog",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "p",
+      "Run on each device, or on one member and then sync the device group."
+     ],
+     [
+      "c",
+      "tmsh modify /sys syslog remote-servers add { SIEM { host {{collector}} remote-port {{port}} } }\ntmsh save /sys config"
+     ],
+     [
+      "ul",
+      [
+       "For web application firewall logs, create a logging profile with remote storage to `{{collector}}` port {{port}} and attach it to the virtual servers in scope.",
+       "For access logs, set the APM log publisher to the same destination."
+      ]
+     ]
+    ]
+   },
+   "verify": "Run `tmsh list /sys syslog` and `logger -p local0.notice \"SIEM onboarding test\"`, then send us the time.",
+   "undo": "Run `tmsh modify /sys syslog remote-servers delete { SIEM }` and save.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for F5 BIG-IP. WAF and access logs use `f5:bigip:asm:syslog` and `f5:bigip:apm:syslog`."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its parser, and collect with the **Syslog via AMA** connector. Set the facility and severity in the data collection rule."
+    ],
+    "secops": [
+     "Web application firewall logs use the separate label `F5_ASM`, so give them their own listener."
+    ]
+   },
+   "port": 1527,
+   "proto": "UDP",
+   "filter": "HostName in~ (\"F5-HOST-1\")",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "infoblox",
+   "name": "Infoblox NIOS",
+   "match": "infoblox|nios",
+   "team": "DNS and DHCP team",
+   "kind": {
+    "xsiam": "syslog",
+    "secops": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "port": 1519,
+   "proto": "UDP",
+   "label": {
+    "xsiam": "infoblox_infoblox_raw",
+    "secops": "INFOBLOX_DNS",
+    "splunk": "infoblox:dns",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In Grid Manager, open **Grid Properties** and select **Monitoring**.",
+       "Enable external syslog servers. Add `{{collector}}`, transport UDP, port {{port}}, severity Info, sending from every member in scope.",
+       "Limit the categories to DNS and DHCP if the console offers the choice.",
+       "Open **Data Management > DNS > Grid DNS Properties > Logging** and enable query logging, plus response logging if in scope.",
+       "Restart services when Grid Manager asks."
+      ]
+     ],
+     [
+      "n",
+      "DNS query logging adds load and log volume. Enable it on one member first, check CPU for a day, then continue."
+     ]
+    ]
+   },
+   "verify": "Query a test name from a workstation and send us the name, workstation address and time.",
+   "undo": "Turn off query logging and remove the external syslog server.",
+   "siem": {
+    "splunk": [
+     "Install the Splunk Add-on for Infoblox.",
+     "SC4S separates DNS and DHCP into `infoblox:dns` and `infoblox:dhcp`."
+    ],
+    "sentinel": [
+     "Install the vendor solution from Content hub for its parser, and collect with the **Syslog via AMA** connector. Set the facility and severity in the data collection rule."
+    ]
+   },
+   "vp": [
+    "infoblox",
+    "infoblox",
+    "Auto-Detect"
+   ],
+   "filter": "ProcessName in (\"named\", \"dhcpd\")",
+   "category": "Web and network",
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "netskope",
+   "name": "Netskope",
+   "category": "Web and network",
+   "match": "netskope",
+   "team": "Network team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "NETSKOPE_ALERT_V2",
+    "xsiam": "netskope_netskope_raw",
+    "splunk": "netskope:alert:v2",
+    "sentinel": "NetskopeAlerts_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In the Netskope tenant, open **Settings > Tools > REST API v2**.",
+       "Create a token with an expiry date.",
+       "Add read access to the alert and event endpoints our engineer lists.",
+       "Copy the token when it is shown and note your tenant address.",
+       "Send both through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The token is listed as active with read-only endpoints.",
+   "undo": "Revoke the token.",
+   "siem": {
+    "secops": [
+     "Create a third-party API feed for alerts. Web transactions use the separate label `NETSKOPE_WEBPROXY`."
+    ],
+    "xsiam": [
+     "Add the Netskope event collector with the tenant address and token."
+    ],
+    "splunk": [
+     "Install the Netskope add-on for Splunk and create alert and event inputs."
+    ],
+    "sentinel": [
+     "Install the Netskope solution and use the current alerts and events connector. The function-based web transactions connector is deprecated."
+    ]
+   },
+   "cred": "Tenant address and REST API v2 token",
+   "perm": {
+    "default": "Read access to alert and event endpoints only"
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ]
+  },
+  {
+   "id": "zia",
+   "name": "Zscaler Internet Access",
+   "match": "zscaler|\\bzia\\b",
+   "team": "Network team",
+   "kind": {
+    "xsiam": "api",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "method": {
+    "xsiam": "HTTP push",
+    "secops": "HTTP push",
+    "splunk": "HTTP push",
+    "sentinel": "HTTP push"
+   },
+   "label": {
+    "xsiam": "zscaler_nssweblog_raw",
+    "secops": "ZSCALER_WEBPROXY",
+    "splunk": "zscalernss-web",
+    "sentinel": "CommonSecurityLog"
+   },
+   "cred": "None from the client. We provide the receiving URL and key.",
+   "perm": {
+    "xsiam": "No access needed to Zscaler. The Zscaler administrator creates the feeds.",
+    "secops": "No access needed to Zscaler. The Zscaler administrator creates the feeds.",
+    "splunk": "No access needed to Zscaler. The Zscaler administrator creates the feeds.",
+    "sentinel": "No access needed to Zscaler. The Zscaler administrator creates the feeds."
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Confirm your Zscaler subscription includes Cloud NSS.",
+       "Wait for our engineer to send the receiving URL and key through the secure channel.",
+       "In the ZIA Admin Portal, open **Administration > Nanolog Streaming Service > Cloud NSS Feeds** and add a feed for web logs.",
+       "Enter the API URL we provide. Add an HTTP header named `Authorization` with the key as its value.",
+       "Use the feed output format our engineer supplies. The default format may not parse.",
+       "Test connectivity, save, and activate the change.",
+       "Repeat for firewall and DNS logs if they are in scope."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Confirm your Zscaler subscription includes Cloud NSS.",
+       "Wait for our engineer to send the receiving URL and key through the secure channel.",
+       "In the ZIA Admin Portal, open **Administration > Nanolog Streaming Service > Cloud NSS Feeds** and add a feed for web logs.",
+       "Enter the API URL we provide, with the HTTP headers we specify.",
+       "Use the feed output format our engineer supplies. The default format may not parse.",
+       "Test connectivity, save, and activate the change.",
+       "Repeat for firewall and DNS logs if they are in scope."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Confirm your Zscaler subscription includes Cloud NSS.",
+       "Wait for our engineer to send the receiving URL and key through the secure channel.",
+       "In the ZIA Admin Portal, open **Administration > Nanolog Streaming Service > Cloud NSS Feeds** and add a feed for web logs.",
+       "Enter the API URL we provide. Add an HTTP header named `Authorization` with `Splunk ` followed by the token as its value.",
+       "Use the feed output format our engineer supplies. The default format may not parse.",
+       "Test connectivity, save, and activate the change.",
+       "Repeat for firewall and DNS logs if they are in scope."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Confirm your Zscaler subscription includes Cloud NSS.",
+       "Wait for our engineer to send the receiving URL and key through the secure channel.",
+       "In the ZIA Admin Portal, open **Administration > Nanolog Streaming Service > Cloud NSS Feeds** and add a feed for web logs.",
+       "Enter the API URL we provide, with the HTTP headers we specify.",
+       "Use the feed output format our engineer supplies. The default format may not parse.",
+       "Test connectivity, save, and activate the change.",
+       "Repeat for firewall and DNS logs if they are in scope."
+      ]
+     ]
+    ]
+   },
+   "verify": "The feed shows a successful connectivity test in the ZIA Admin Portal.",
+   "undo": "Disable the Cloud NSS feeds and activate the change. Web access is not affected.",
+   "siem": {
+    "xsiam": [
+     "Create a custom HTTP log collector and copy its URL and key.",
+     "Install the Zscaler Internet Access content and use its feed format. Firewall logs use `zscaler_nssfwlog_raw`."
+    ],
+    "secops": [
+     "Create a push feed for this log type and generate its endpoint and secret.",
+     "Use the feed format in Google’s Zscaler guide. Other Zscaler log types need their own label and feed."
+    ],
+    "splunk": [
+     "Install the Zscaler technical add-on.",
+     "Create an HEC token for this source and give the client the HEC URL and token through the secure channel.",
+     "Firewall and DNS logs use `zscalernss-fw` and `zscalernss-dns`."
+    ],
+    "sentinel": [
+     "Install the Zscaler Internet Access solution. It includes Cloud NSS push connectors for each log type.",
+     "If the client uses an NSS virtual machine instead, collect with CEF via AMA."
+    ]
+   },
+   "filter": "DeviceVendor == \"Zscaler\"",
+   "category": "Web and network",
+   "confirmed": [
+    "xsiam",
+    "splunk",
+    "sentinel"
+   ]
+  }
+ ]
+}

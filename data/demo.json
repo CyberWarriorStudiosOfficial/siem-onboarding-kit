@@ -1,0 +1,315 @@
+{
+ "rows": [
+  {
+   "name": "Microsoft Entra ID",
+   "mod": "entra",
+   "owner": "Identity Team",
+   "gb": 22,
+   "label": "AZURE_AD / AZURE_AD_AUDIT",
+   "meth": "Direct API Feed"
+  },
+  {
+   "name": "Okta Workforce Identity",
+   "mod": "okta",
+   "owner": "Identity Team",
+   "gb": 12,
+   "label": "OKTA",
+   "meth": "Direct API Feed"
+  },
+  {
+   "name": "Microsoft Active Directory",
+   "mod": "win",
+   "owner": "Infrastructure",
+   "gb": 55,
+   "label": "WINEVTLOG",
+   "meth": "Forwarder"
+  },
+  {
+   "name": "CyberArk Vault",
+   "mod": "cyberark",
+   "owner": "Access Security",
+   "gb": 8,
+   "label": "CYBERARK_PAS",
+   "meth": "Syslog via Forwarder"
+  },
+  {
+   "name": "Cisco Duo",
+   "mod": "duo",
+   "owner": "Identity Team",
+   "gb": 3,
+   "label": "DUO_AUTH",
+   "meth": "Direct API Feed"
+  },
+  {
+   "name": "CrowdStrike Falcon",
+   "mod": "crowd",
+   "owner": "Endpoint Ops",
+   "gb": 80,
+   "label": "CS_EDR",
+   "meth": "AWS S3"
+  },
+  {
+   "name": "Microsoft Defender for Endpoint",
+   "mod": "mde",
+   "owner": "Endpoint Ops",
+   "gb": 25,
+   "label": "WINDOWS_DEFENDER_ATP",
+   "meth": "Azure Event Hub"
+  },
+  {
+   "name": "Linux Servers",
+   "mod": "linux",
+   "owner": "Linux Ops",
+   "gb": 35,
+   "label": "AUDITD / NIX_SYSTEM",
+   "meth": "Agent"
+  },
+  {
+   "name": "Palo Alto Networks NGFW",
+   "mod": "panw",
+   "owner": "Network Team",
+   "gb": 90,
+   "label": "PAN_FIREWALL",
+   "meth": "Syslog via Forwarder"
+  },
+  {
+   "name": "Cisco ASA",
+   "mod": "asa",
+   "owner": "Network Team",
+   "gb": 15,
+   "label": "CISCO_ASA",
+   "meth": "Syslog via Forwarder"
+  },
+  {
+   "name": "F5 BIG-IP",
+   "mod": "f5",
+   "owner": "",
+   "gb": 14,
+   "label": "F5_BIGIP_LTM",
+   "meth": "Syslog via Forwarder"
+  },
+  {
+   "name": "Zscaler Internet Access",
+   "mod": "zia",
+   "owner": "Network Team",
+   "gb": 60,
+   "label": "ZSCALER_WEBPROXY",
+   "meth": "Cloud NSS"
+  },
+  {
+   "name": "Infoblox NIOS",
+   "mod": "infoblox",
+   "owner": "Network Team",
+   "gb": 28,
+   "label": "INFOBLOX_DNS / DHCP",
+   "meth": "Syslog via Forwarder"
+  },
+  {
+   "name": "AWS CloudTrail",
+   "mod": "aws",
+   "owner": "Cloud Team",
+   "gb": 14,
+   "label": "AWS_CLOUDTRAIL",
+   "meth": "AWS S3 / SQS"
+  },
+  {
+   "name": "AWS GuardDuty",
+   "mod": "guard",
+   "owner": "Cloud Team",
+   "gb": 4,
+   "label": "AWS_GUARDDUTY",
+   "meth": "AWS S3"
+  },
+  {
+   "name": "Microsoft Azure",
+   "mod": "azure",
+   "owner": "Cloud Team",
+   "gb": 12,
+   "label": "AZURE_ACTIVITY",
+   "meth": "Azure Event Hub"
+  },
+  {
+   "name": "Microsoft 365",
+   "mod": "m365",
+   "owner": "Messaging Team",
+   "gb": 10,
+   "label": "OFFICE_365",
+   "meth": "Management API"
+  },
+  {
+   "name": "Proofpoint TAP",
+   "mod": "proof",
+   "owner": "Messaging Team",
+   "gb": 6,
+   "label": "PROOFPOINT_MAIL",
+   "meth": "Direct API Feed"
+  },
+  {
+   "name": "Tenable Vulnerability Management",
+   "mod": "tenable",
+   "owner": "Security Team",
+   "gb": 4,
+   "label": "TENABLE_IO",
+   "meth": "Direct API Feed"
+  },
+  {
+   "name": "ServiceNow",
+   "mod": "snow",
+   "owner": "Service Desk",
+   "gb": 3,
+   "label": "SERVICENOW_AUDIT",
+   "meth": "Direct API Feed"
+  }
+ ],
+ "sow": {
+  "vendor": "secops",
+  "ref": "DEMO-SOW-001",
+  "client": "Harborline Demo Bank",
+  "provider": "Example Security Services",
+  "eff": "March 1, 2027",
+  "start": "March 8, 2027",
+  "end": "April 30, 2027",
+  "n": 20,
+  "gb": 500,
+  "rules": 10,
+  "ext": 3,
+  "dash": 3,
+  "work": "2",
+  "months": 12,
+  "accept": 5,
+  "err": "2",
+  "pre": 5,
+  "vm": {
+   "n": 2,
+   "cpu": 8,
+   "ram": 32,
+   "disk": 200
+  },
+  "tools": [
+   "CrowdStrike Falcon",
+   "Microsoft Entra ID",
+   "ServiceNow ITSM",
+   "Slack"
+  ],
+  "plays": [
+   "Phishing Triage & Enrichment (Proofpoint + VirusTotal)",
+   "Endpoint Isolation & Triage (CrowdStrike Falcon)",
+   "Account Lockout & Session Revocation (Entra ID / Okta)",
+   "Malicious IP Blocking (Palo Alto Networks)"
+  ],
+  "contacts": [
+   [
+    "Executive Sponsor",
+    [
+     "Demo Contact A, CISO",
+     "sponsor@harborline.example"
+    ],
+    [
+     "Demo Contact E, Delivery Director",
+     "director@provider.example"
+    ]
+   ],
+   [
+    "Project Manager",
+    [
+     "Demo Contact B, IT PMO",
+     "pmo@harborline.example"
+    ],
+    [
+     "Demo Contact F, Engagement Manager",
+     "em@provider.example"
+    ]
+   ],
+   [
+    "Technical Lead",
+    [
+     "Demo Contact C, SOC Manager",
+     "soc@harborline.example"
+    ],
+    [
+     "Demo Contact G, Principal Architect",
+     "architect@provider.example"
+    ]
+   ],
+   [
+    "Cloud Administrator",
+    [
+     "Demo Contact D, Cloud Lead",
+     "cloud@harborline.example"
+    ],
+    [
+     "Demo Contact H, Senior Engineer",
+     "engineer@provider.example"
+    ]
+   ]
+  ],
+  "sg": [],
+  "ms": [
+   [
+    "M1: Architecture & Tenant Ready",
+    "March 19, 2027",
+    "Architecture design; SecOps Tenant; access roles and single sign-on",
+    "Verified sign-in for all 4 access tiers; signed design"
+   ],
+   [
+    "M2: Core Ingestion Complete",
+    "April 9, 2027",
+    "HA Forwarders live; all sources normalized to UDM; health alerts active",
+    "Events from all sources searchable in UDM with <2% parser error rate"
+   ],
+   [
+    "M3: Detections & Playbooks Live",
+    "April 23, 2027",
+    "Curated detections enabled; 10 custom YARA-L rules; 4 playbooks",
+    "Simulated alerts trigger rules and run playbooks end to end"
+   ],
+   [
+    "M4: Handover",
+    "April 30, 2027",
+    "3 Looker Dashboards; runbook; 8 hours of training",
+    "Training attendance logged; final sign-off signed"
+   ]
+  ],
+  "pay": [
+   [
+    "Kickoff Deposit",
+    "25%",
+    "$20,000",
+    "Execution of SOW"
+   ],
+   [
+    "M1: Architecture & Tenant Ready",
+    "15%",
+    "$12,000",
+    "Written sign-off of M1"
+   ],
+   [
+    "M2: Core Ingestion Complete",
+    "30%",
+    "$24,000",
+    "Written sign-off of M2"
+   ],
+   [
+    "M3: Detections & Playbooks Live",
+    "20%",
+    "$16,000",
+    "Written sign-off of M3"
+   ],
+   [
+    "M4: Handover",
+    "10%",
+    "$8,000",
+    "Written sign-off of M4"
+   ]
+  ],
+  "f": {
+   "fwd": true,
+   "nsg": false,
+   "ro": true,
+   "hol": true,
+   "looker": true,
+   "mma": false,
+   "hdc": false
+  }
+ }
+}

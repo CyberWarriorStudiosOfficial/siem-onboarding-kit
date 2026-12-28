@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SIEM onboarding kit</title>
+<meta name="claude:search" content="A document generator for SIEM professional services. Import a statement of work, pick Google SecOps, Palo Alto Cortex XSIAM, Splunk or Microsoft Sentinel, and get a SOW review, project plan, client change requests, build guides and sign-offs as Word files. Covers 50 log sources. Blue setup band, editable table, document reader.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="css/app.css"></head><body>
+<header id="top" class="band"><div class="in"><h1>SIEM onboarding kit</h1><p>Import the SOW, choose the SIEM, check the log sources, then download the documents. It opens with an invented demo project.</p>
+<div class="row" style="margin-top:18px"><button id="b-sow">Import a SOW</button><button id="b-reset">Load the demo SOW</button><input type="file" id="sow-file" accept=".docx" hidden aria-label="SOW Word file"><span id="sow-msg" class="sm" role="status"></span></div>
+<div class="f">
+<label class="big">SIEM vendor<select id="f-vendor"></select></label>
+<label class="big">Collector deployment<select id="f-deploy"></select></label>
+<label>Client<input id="f-client"></label><label>Project reference<input id="f-project"></label>
+<label><span id="l-tenant">Tenant</span><input id="f-tenant"></label><label><span id="l-region">Region</span><input id="f-region"></label>
+<label>Syslog collector address<input id="f-collector"></label><label>Reviewing engineer<input id="f-reviewer"></label>
+<label>SOW limit, sources<input id="f-sowN" type="number" min="0"></label><label>SOW limit, GB a day<input id="f-sowG" type="number" min="0"></label>
+</div></div></header>
+<section id="gh" class="band"><div class="in"><h2>Client folder</h2>
+<p id="gh-na" hidden>Saving to a private GitHub repository works when this kit runs from GitHub Pages. It is not available in this preview.</p>
+<div id="gh-body"><p>Connect a private GitHub repository to give each client a folder with the SOW, every document and the project settings. The token stays in this page’s memory and is cleared when you close or reload it.</p>
+<form id="gh-in"><label>Owner<input id="gh-owner" autocomplete="off" spellcheck="false"></label><label>Private repository<input id="gh-repo" autocomplete="off" spellcheck="false"></label><label>Fine-grained access token<input id="gh-token" type="password" autocomplete="off" spellcheck="false"></label><button class="go">Connect</button></form>
+<div id="gh-on" hidden><div class="row"><button id="gh-save" class="go">Save to client folder</button><select id="gh-open" aria-label="Open a saved client"></select><button id="gh-off">Disconnect</button></div><label class="ck"><input type="checkbox" id="gh-auto" checked>Save automatically after a SOW is imported</label></div>
+<div id="gh-conflict" class="row" hidden><button id="gh-load">Open the saved version</button><button id="gh-force">Replace it with this one</button></div>
+<div id="gh-msg" class="sm" role="status"></div></div></div></section>
+<section id="src" class="band"><div class="in"><div class="row sp"><h2>Log sources</h2><div class="row"><button id="b-imp">Import a source list</button><button id="b-add">Add source</button><button id="b-undo" disabled>Undo</button></div></div>
+<div id="paste"><label class="sm" for="imp-file">Choose an Excel or CSV file, or paste rows with a header line. Recognized columns: source, type, hosts, owner, GB per day, site, version. The import replaces the current list.</label><input type="file" id="imp-file" accept=".csv,.xlsx,.xls,.tsv,.txt"><textarea id="imp-text" rows="4" placeholder="Source, Hosts, Owner, GB per day, Site, Version"></textarea><div class="row"><button class="go" id="b-paste">Import pasted rows</button><span id="imp-msg" class="sm" role="status"></span></div></div>
+<table class="stack"><thead><tr><th>Source</th><th>Instruction set</th><th>Hosts</th><th>GB/day</th><th>Client owner</th><th>Site</th><th>Collected by</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<div id="gaps"></div></div></section>
+<section id="docs" class="band"><div class="in"><div class="row sp"><h2>Documents</h2><div class="row"><button id="b-copy">Copy text</button><button id="b-one" hidden>Download Word</button><button id="b-all" class="go" hidden>Download all</button></div></div>
+<div id="msg" class="sm" role="status"></div><select id="pick" aria-label="Document"></select>
+<div class="g"><nav id="nav" aria-label="Documents"></nav><div><div class="row sp" style="margin-bottom:12px"><span id="rev" class="sm"></span><button id="b-ok"></button></div><article id="paper"></article></div></div></div></section>
+<footer class="band"><div class="in row sp"><span>Drafts only. An engineer must review every document before a client uses it. Entries are kept in this browser until you clear them.</span><button id="b-clear">Clear this browser</button></div></footer>
+<script src="js/core.js"></script>
+<script src="js/packs.js"></script>
+<script src="js/sow.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/export.js"></script>
+<script src="js/github.js"></script>
+<script src="js/app.js"></script>
+</body></html>
