@@ -1,0 +1,98 @@
+# SIEM onboarding kit
+
+Import a statement of work, pick a SIEM, and get the project documents as Word files.
+
+- **SIEMs:** Google SecOps, Palo Alto Cortex XSIAM, Splunk and Microsoft Sentinel
+- **Log sources:** 50, in `data/sources.json`
+- **Client folders:** each project can be saved to a private GitHub repository
+
+Everything runs in the browser. There is no server, analytics or outside script. The page contacts only its own site and, after you connect, `api.github.com`.
+
+**The instructions have not been tested in a lab. An engineer must review every document before a client uses it.** Product and company names belong to their owners. This project is not affiliated with them.
+
+## Set up
+
+Use two repositories. Keep them separate, because a GitHub Pages site can be public even when its repository is private.
+
+| Repository | Visibility | Holds |
+|---|---|---|
+| `siem-onboarding-kit` | Public, or private on a paid plan | This page. Never any client data. |
+| `siem-client-deliverables` | **Private** | One folder for each client |
+
+### 1. Publish the page
+
+1. Create the `siem-onboarding-kit` repository and upload everything in this folder.
+2. Open **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`.
+3. Wait a few minutes and open the address shown, usually `https://OWNER.github.io/siem-onboarding-kit/`.
+
+### 2. Create the private repository
+
+1. Create `siem-client-deliverables` as **Private**. Leave it empty. Do not turn on Pages for it.
+2. For organization-only access, the owner must be a GitHub **organization**, not a personal account. Set the base permission to **No permission** and give access to a team.
+3. Do not protect the default branch, or saving will be refused.
+
+### 3. Create an access token
+
+Each person uses their own token.
+
+1. Open **GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens**.
+2. Set the resource owner to the organization, and the expiry to 30 days or less.
+3. Choose **Only select repositories** and pick `siem-client-deliverables`.
+4. Under repository permissions, set **Contents** to **Read and write**. Add nothing else.
+5. An organization owner may need to approve the token.
+
+Paste the token into **Client folder** on the page and select **Connect**. The page keeps it in memory only, so you enter it again after a reload.
+
+## What gets saved
+
+```
+clients/<client>/<project reference>/
+  00 SOW original.docx
+  01 INTERNAL SOW review DRAFT.docx
+  ...
+  Log source tracker.csv
+  project.json
+```
+
+Each save is one commit. Only changed documents are uploaded, and renamed or removed ones are deleted from the folder. Older versions stay in the Git history.
+
+The page refuses to save if the repository is public or publishes a website. If someone else has saved the same project, it asks whether to open their version or replace it.
+
+## Try the demo
+
+Import `sample/demo-sow.docx`. The client is invented, and the SOW contains deliberate mistakes for the review to find.
+
+## Change the content
+
+| File | Holds |
+|---|---|
+| `data/sources.json` | Log sources: matching keywords, client steps, permissions, and the label in each SIEM |
+| `data/vendors.json` | SIEM names, deployment choices and SOW wording |
+| `js/packs.js` | Splunk and Sentinel build guides and searches |
+| `js/docs.js` | Google SecOps and XSIAM build guides, and the shared documents |
+| `js/sow.js` | SOW reading and review rules |
+| `js/github.js` | Saving to GitHub. The default owner and repository are on line 3. |
+
+To add a log source, copy an entry in `data/sources.json` and change it. `default` applies to every SIEM, and an entry named `secops`, `xsiam`, `splunk` or `sentinel` replaces it for that one. `{{collector}}`, `{{port}}` and `{{siem}}` are filled in for you.
+
+`confirmed` lists the SIEMs where the label was found in content the vendor publishes. The connector guide tells the engineer to check the others.
+
+To run it on your own computer, start `python3 -m http.server` in this folder and open `http://localhost:8000`. Opening `index.html` directly will not work.
+
+## Security notes
+
+- Anyone with write access to the page's repository can change its code, and that code handles tokens. Limit write access and review changes.
+- Project entries are kept in the browser's local storage. Other Pages sites under the same owner share that storage. Use **Clear this browser** on a shared computer.
+- Git keeps deleted files in its history. Removing a client folder does not erase it.
+- Never put passwords, keys or tokens in the documents.
+- Check that your client agreements allow storing their documents on GitHub.
+
+## Known limits
+
+- The SOW reader handles `.docx` files with a log source table that has Log Source and GB/Day columns. Check every value it reads.
+- The log source list was chosen for common enterprise use. It is not a ranking.
+- Dates, product names and connector status were checked in December 2026 and will change.
+
+## License
+
+No license is included. Until the owner adds one, others may view this code but have no permission to reuse it. The bundled libraries (docx, JSZip) and fonts (Inter, Spectral) carry their own licenses in `lib/` and `fonts/`.
