@@ -1,13 +1,13 @@
 // SIEM onboarding kit. Page, import and events.
 /* ---------- render ---------- */
 const bold=s=>fmt(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
-const html=b=>b.map(([k,a,r])=>k=='h'?`<h2>${bold(a)}</h2>`:k=='p'?`<p>${bold(a)}</p>`:k=='n'?`<p class="note">${bold(a)}</p>`:k=='c'?`<pre><code>${E(a)}</code></pre>`:k=='t'?`<div class="scroll"><table><thead><tr>${a.map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<${k}>${a.map(x=>`<li>${bold(x)}</li>`).join('')}</${k}>`).join('');
+const html=b=>b.map(([k,a,r])=>k=='s'?`<ol class="steps" start="${+a}">${r.map(([t,x])=>`<li><p>${bold(t)}</p>${html(x)}</li>`).join('')}</ol>`:k=='h'?`<h2>${bold(a)}</h2>`:k=='p'?`<p>${bold(a)}</p>`:k=='n'?`<p class="note">${bold(a)}</p>`:k=='c'?`<pre><code>${E(a)}</code></pre>`:k=='t'?`<div class="scroll"><table><thead><tr>${a.map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<${k}>${a.map(x=>`<li>${bold(x)}</li>`).join('')}</${k}>`).join('');
 const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
 const dkey=d=>S.vendor+'|'+d.id,sig=d=>hash(JSON.stringify([d.t,d.b,S.client]));
 const okd=d=>S.ok[dkey(d)]?.h==sig(d)?S.ok[dkey(d)]:null;
 const status=d=>{const o=okd(d);return o?`Reviewed by ${o.by}, ${o.on}`:'Draft. An engineer must review this before it goes to the client.'};
-const INT=new Set(['review','xswitch']);const full=d=>d.g=='Client change requests'?'Change request: '+d.t:d.t;
-const G=['Plan','Client requests','Client change requests','Build guides','Acceptance'];
+const INT=new Set(['review','xswitch']);const full=d=>d.g==LSI?'Log source instructions: '+d.t:d.t;
+const G=['Plan','Client requests',LSI,'Build guides','Acceptance'];
 function docs(){D=build();if(!D.some(d=>d.id==cur))cur=D[0].id;const d=D.find(d=>d.id==cur),gs=G.filter(g=>D.some(d=>d.g==g));
  $('nav').innerHTML=gs.map(g=>`<h3>${g}</h3>`+D.filter(d=>d.g==g).map(d=>`<button data-d="${d.id}" aria-current="${d.id==cur}">${E(d.t)}<span class="t">${okd(d)?'Reviewed':''}</span></button>`).join('')).join('');
  $('pick').innerHTML=gs.map(g=>`<optgroup label="${g}">`+D.filter(d=>d.g==g).map(d=>`<option value="${d.id}"${d.id==cur?' selected':''}>${E(d.t)}</option>`).join('')+'</optgroup>').join('');

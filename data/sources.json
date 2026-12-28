@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "reviewed": "2026-12-27",
  "note": "Selected for common enterprise use. This is not a ranked list. Client steps need an engineer review before use.",
  "sources": [
@@ -59,7 +59,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Organization administrator",
+   "signin": "Sign in to `https://admin.atlassian.com` and select your organization.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "github",
@@ -127,7 +130,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Organization or enterprise owner",
+   "signin": "Sign in to GitHub as an owner.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "sf",
@@ -230,7 +236,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "System Administrator",
+   "signin": "Sign in to Salesforce and open **Setup**.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "snow",
@@ -287,7 +296,10 @@
    "confirmed": [
     "secops",
     "xsiam"
-   ]
+   ],
+   "role": "Administrator with the security_admin role elevated",
+   "signin": "Sign in to ServiceNow and elevate to the `security_admin` role.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "snowflake",
@@ -309,6 +321,10 @@
    },
    "steps": {
     "default": [
+     [
+      "p",
+      "Run these statements. They create a read-only role, a small warehouse and a service user for log collection."
+     ],
      [
       "c",
       "USE ROLE ACCOUNTADMIN;\nCREATE ROLE SIEM_READER;\nGRANT DATABASE ROLE SNOWFLAKE.SECURITY_VIEWER TO ROLE SIEM_READER;\nGRANT DATABASE ROLE SNOWFLAKE.GOVERNANCE_VIEWER TO ROLE SIEM_READER;\nCREATE WAREHOUSE SIEM_WH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 INITIALLY_SUSPENDED=TRUE;\nGRANT USAGE ON WAREHOUSE SIEM_WH TO ROLE SIEM_READER;\nCREATE USER SIEM_SVC TYPE=SERVICE DEFAULT_ROLE=SIEM_READER DEFAULT_WAREHOUSE=SIEM_WH;\nGRANT ROLE SIEM_READER TO USER SIEM_SVC;"
@@ -346,7 +362,10 @@
    "confirmed": [
     "secops",
     "sentinel"
-   ]
+   ],
+   "role": "ACCOUNTADMIN",
+   "signin": "Sign in to Snowsight and open a new SQL worksheet.",
+   "impact": "None for users. The small warehouse uses credits while it runs."
   },
   {
    "id": "aws",
@@ -444,7 +463,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Rights to manage CloudTrail, S3, SQS and IAM in the logging account",
+   "signin": "Sign in to the AWS console in the account that holds the trail, and select its region.",
+   "impact": "None. The trail keeps recording throughout."
   },
   {
    "id": "guard",
@@ -546,7 +568,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Rights to manage GuardDuty, S3, SQS, KMS and IAM in the delegated administrator account",
+   "signin": "Sign in to the AWS console in the GuardDuty delegated administrator account.",
+   "impact": "None."
   },
   {
    "id": "vpc",
@@ -608,7 +633,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Rights to manage VPC, S3, SQS and IAM",
+   "signin": "Sign in to the AWS console in the account and region that hold the VPCs in scope.",
+   "impact": "None for traffic. Flow logs add AWS storage and delivery charges."
   },
   {
    "id": "gcp",
@@ -647,7 +675,7 @@
     "xsiam": [
      [
       "p",
-      "Create one topic for audit logs and one for flow logs. Replace the capital-letter values."
+      "Run these commands to create the topic, subscription and log sink for audit logs. Replace the values in capital letters. You will create a second set for flow logs."
      ],
      [
       "c",
@@ -679,7 +707,7 @@
     "splunk": [
      [
       "p",
-      "Create one topic for audit logs and one for flow logs. Replace the capital-letter values."
+      "Run these commands to create the topic, subscription and log sink for audit logs. Replace the values in capital letters. You will create a second set for flow logs."
      ],
      [
       "c",
@@ -699,7 +727,7 @@
     "sentinel": [
      [
       "p",
-      "Create one topic for audit logs and one for flow logs. Replace the capital-letter values."
+      "Run these commands to create the topic, subscription and log sink for audit logs. Replace the values in capital letters. You will create a second set for flow logs."
      ],
      [
       "c",
@@ -741,7 +769,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Organization-level Logs Configuration Writer, plus Pub/Sub administrator",
+   "signin": "Sign in to `https://console.cloud.google.com`. For commands, open Cloud Shell.",
+   "impact": "None for workloads. Flow logs and exports add Google Cloud charges."
   },
   {
    "id": "azure",
@@ -866,7 +897,13 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Owner or Contributor on each subscription in scope",
+   "signin": {
+    "default": "Sign in to `https://portal.azure.com` and confirm you are in the right tenant.",
+    "sentinel": ""
+   },
+   "impact": "None for workloads. Log storage adds Azure charges."
   },
   {
    "id": "box",
@@ -924,7 +961,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Box administrator, plus Developer Console access",
+   "signin": "Sign in to the Box Developer Console.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "gws",
@@ -982,7 +1022,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Super Admin, plus rights in one Google Cloud project",
+   "signin": "Sign in to `https://console.cloud.google.com`, and to `https://admin.google.com` in a second tab.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "m365",
@@ -1058,7 +1101,13 @@
    "confirmed": [
     "secops",
     "xsiam"
-   ]
+   ],
+   "role": "Global Administrator, plus Exchange Administrator for the audit check",
+   "signin": [
+    "Open PowerShell and connect to Exchange Online.",
+    "Install-Module ExchangeOnlineManagement -Scope CurrentUser\nConnect-ExchangeOnline"
+   ],
+   "impact": "None. This only creates read access."
   },
   {
    "id": "mimecast",
@@ -1117,7 +1166,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Full Administrator",
+   "signin": "Sign in to the Mimecast Administration Console.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "proof",
@@ -1185,7 +1237,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "TAP dashboard administrator",
+   "signin": "Sign in to the TAP dashboard at `https://threatinsight.proofpoint.com`.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "slack",
@@ -1243,7 +1298,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Organization Owner on Enterprise Grid",
+   "signin": "Sign in to Slack as an Organization Owner, then open `https://api.slack.com/apps`.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "crowd",
@@ -1317,7 +1375,10 @@
    "category": "Endpoint",
    "confirmed": [
     "secops"
-   ]
+   ],
+   "role": "Falcon Administrator",
+   "signin": "Sign in to the CrowdStrike Falcon console.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "mde",
@@ -1435,7 +1496,13 @@
    "confirmed": [
     "secops",
     "xsiam"
-   ]
+   ],
+   "role": "Security Administrator, plus Contributor on the Azure subscription",
+   "signin": {
+    "default": "Sign in to the Azure portal, and to `https://security.microsoft.com` in a second tab.",
+    "sentinel": ""
+   },
+   "impact": "None. This only creates read access."
   },
   {
    "id": "s1",
@@ -1493,7 +1560,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Account or global administrator",
+   "signin": "Sign in to the SentinelOne management console.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "checkpoint",
@@ -1517,7 +1587,7 @@
     "default": [
      [
       "p",
-      "Log Exporter runs on the management or log server. The gateways need no change."
+      "Run these commands. They create a Log Exporter that sends logs to the collector, start it, and show its status."
      ],
      [
       "c",
@@ -1527,7 +1597,7 @@
     "xsiam": [
      [
       "p",
-      "Log Exporter runs on the management or log server. The gateways need no change."
+      "Run these commands. They create a Log Exporter that sends logs to the collector, start it, and show its status."
      ],
      [
       "c",
@@ -1537,7 +1607,7 @@
     "sentinel": [
      [
       "p",
-      "Log Exporter runs on the management or log server. The gateways need no change."
+      "Run these commands. They create a Log Exporter that sends logs to the collector, start it, and show its status."
      ],
      [
       "c",
@@ -1568,7 +1638,11 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Expert mode on the management or log server",
+   "signin": "Open an SSH session to the management or log server and enter expert mode with `expert`.",
+   "impact": "None. The gateways are not changed.",
+   "once": true
   },
   {
    "id": "asa",
@@ -1593,7 +1667,7 @@
     "default": [
      [
       "p",
-      "Replace `inside` with the interface that reaches the collector."
+      "Run these commands. They turn on logging with time stamps and send it to the collector. Replace `inside` with the interface that reaches the collector."
      ],
      [
       "c",
@@ -1622,7 +1696,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Privilege level 15",
+   "signin": "Open an SSH session to the ASA and enter privileged mode with `enable`. In multiple context mode, change to the context in scope.",
+   "impact": "None when UDP is used, as shown here."
   },
   {
    "id": "ftd",
@@ -1675,7 +1752,11 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Firewall Management Center administrator",
+   "signin": "Sign in to the Firewall Management Center web interface.",
+   "impact": "None expected. Deployment can briefly restart inspection on some versions, so use a change window.",
+   "once": true
   },
   {
    "id": "forti",
@@ -1700,7 +1781,7 @@
     "xsiam": [
      [
       "p",
-      "Run these commands on each FortiGate, or in the relevant VDOM if VDOMs are enabled. If `syslogd` is already used for another destination, use `syslogd2`."
+      "Run these commands. They turn on syslog, set the collector as the destination, and send traffic, security and event logs. If `syslogd` already sends to another system, use `syslogd2` instead."
      ],
      [
       "c",
@@ -1720,7 +1801,7 @@
     "secops": [
      [
       "p",
-      "Run these commands on each FortiGate, or in the relevant VDOM if VDOMs are enabled. If `syslogd` is already used for another destination, use `syslogd2`."
+      "Run these commands. They turn on syslog, set the collector as the destination, and send traffic, security and event logs. If `syslogd` already sends to another system, use `syslogd2` instead."
      ],
      [
       "c",
@@ -1740,7 +1821,7 @@
     "splunk": [
      [
       "p",
-      "Run these commands on each FortiGate, or in the relevant VDOM if VDOMs are enabled. If `syslogd` is already used for another destination, use `syslogd2`."
+      "Run these commands. They turn on syslog, set the collector as the destination, and send traffic, security and event logs. If `syslogd` already sends to another system, use `syslogd2` instead."
      ],
      [
       "c",
@@ -1760,7 +1841,7 @@
     "sentinel": [
      [
       "p",
-      "Run these commands on each FortiGate, or in the relevant VDOM if VDOMs are enabled. If `syslogd` is already used for another destination, use `syslogd2`."
+      "Run these commands. They turn on syslog, set the collector as the destination, and send traffic, security and event logs. If `syslogd` already sends to another system, use `syslogd2` instead."
      ],
      [
       "c",
@@ -1796,7 +1877,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "super_admin, or a profile with write access to Log & Report",
+   "signin": "Open an SSH session to the FortiGate, or use the CLI console in the web interface. If VDOMs are enabled, enter the VDOM in scope first.",
+   "impact": "None expected. Logging runs alongside normal traffic."
   },
   {
    "id": "srx",
@@ -1818,6 +1902,10 @@
    },
    "steps": {
     "default": [
+     [
+      "p",
+      "Run these commands. They send system and security logs to the collector. Replace `SRX-ADDRESS` with the address the SRX uses to reach it."
+     ],
      [
       "c",
       "configure\nset system syslog host {{collector}} any info\nset system syslog host {{collector}} port {{port}}\nset security log mode stream\nset security log format sd-syslog\nset security log stream SIEM host {{collector}}\nset security log stream SIEM host port {{port}}\nset security log source-address SRX-ADDRESS\ncommit confirmed 5"
@@ -1846,7 +1934,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Super-user login class",
+   "signin": "Open an SSH session to the SRX and enter the CLI with `cli`.",
+   "impact": "None expected. The commit rolls back by itself if you lose access."
   },
   {
    "id": "panw",
@@ -1939,7 +2030,10 @@
     "secops",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Device or Panorama administrator",
+   "signin": "Sign in to the firewall web interface, or to Panorama if it manages the firewalls. In Panorama, select the right template and device group before each change.",
+   "impact": "None expected. The commit applies logging settings only, so check that no other changes are pending."
   },
   {
    "id": "sonic",
@@ -2001,7 +2095,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Administrator in configuration mode",
+   "signin": "Sign in to the SonicWall web interface as an administrator.",
+   "impact": "None expected. Logging runs alongside normal traffic."
   },
   {
    "id": "clearpass",
@@ -2057,7 +2154,11 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Super Administrator",
+   "signin": "Sign in to ClearPass Policy Manager on the publisher.",
+   "impact": "None. Authentication continues as normal.",
+   "once": true
   },
   {
    "id": "duo",
@@ -2115,7 +2216,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Owner",
+   "signin": "Sign in to the Duo Admin Panel at `https://admin.duosecurity.com`.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "ise",
@@ -2166,7 +2270,11 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Super Admin or System Admin",
+   "signin": "Sign in to the ISE web interface on the primary administration node.",
+   "impact": "None. Authentication continues as normal.",
+   "once": true
   },
   {
    "id": "cyberark",
@@ -2197,20 +2305,24 @@
       "ol",
       [
        "On the primary Vault server, open the `Conf` folder of the PrivateArk Server installation and back up `DBParm.ini`.",
-       "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+       [
+        "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+        [
+         [
+          "c",
+          "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\XSIAM.xsl\nSyslogMessageCodeFilter=0-999"
+         ],
+         [
+          "p",
+          "The translator file produces CEF messages in the form {{siem}} expects."
+         ]
+        ]
+       ],
        "Confirm the translator file exists in the `Syslog` folder of the installation.",
        "Confirm the Vault firewall allows outbound traffic to the collector.",
        "Restart the PrivateArk Server service.",
        "Repeat on the disaster recovery Vault, so logging continues after a failover."
       ]
-     ],
-     [
-      "c",
-      "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\XSIAM.xsl\nSyslogMessageCodeFilter=0-999"
-     ],
-     [
-      "p",
-      "The translator file produces CEF messages in the form {{siem}} expects."
      ]
     ],
     "secops": [
@@ -2222,20 +2334,24 @@
       "ol",
       [
        "On the primary Vault server, open the `Conf` folder of the PrivateArk Server installation and back up `DBParm.ini`.",
-       "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+       [
+        "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+        [
+         [
+          "c",
+          "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\Arcsight.sample.xsl\nSyslogMessageCodeFilter=0-999"
+         ],
+         [
+          "p",
+          "The translator file produces CEF messages in the form {{siem}} expects."
+         ]
+        ]
+       ],
        "Confirm the translator file exists in the `Syslog` folder of the installation.",
        "Confirm the Vault firewall allows outbound traffic to the collector.",
        "Restart the PrivateArk Server service.",
        "Repeat on the disaster recovery Vault, so logging continues after a failover."
       ]
-     ],
-     [
-      "c",
-      "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\Arcsight.sample.xsl\nSyslogMessageCodeFilter=0-999"
-     ],
-     [
-      "p",
-      "The translator file produces CEF messages in the form {{siem}} expects."
      ]
     ],
     "splunk": [
@@ -2247,20 +2363,24 @@
       "ol",
       [
        "On the primary Vault server, open the `Conf` folder of the PrivateArk Server installation and back up `DBParm.ini`.",
-       "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+       [
+        "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+        [
+         [
+          "c",
+          "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\SplunkCIM.xsl\nSyslogMessageCodeFilter=0-999"
+         ],
+         [
+          "p",
+          "The translator file produces CEF messages in the form {{siem}} expects."
+         ]
+        ]
+       ],
        "Confirm the translator file exists in the `Syslog` folder of the installation.",
        "Confirm the Vault firewall allows outbound traffic to the collector.",
        "Restart the PrivateArk Server service.",
        "Repeat on the disaster recovery Vault, so logging continues after a failover."
       ]
-     ],
-     [
-      "c",
-      "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\SplunkCIM.xsl\nSyslogMessageCodeFilter=0-999"
-     ],
-     [
-      "p",
-      "The translator file produces CEF messages in the form {{siem}} expects."
      ]
     ],
     "sentinel": [
@@ -2272,20 +2392,24 @@
       "ol",
       [
        "On the primary Vault server, open the `Conf` folder of the PrivateArk Server installation and back up `DBParm.ini`.",
-       "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+       [
+        "Copy the `[SYSLOG]` section from `DBParm.sample.ini` to the end of `DBParm.ini`, then set the values below.",
+        [
+         [
+          "c",
+          "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\Arcsight.sample.xsl\nSyslogMessageCodeFilter=0-999"
+         ],
+         [
+          "p",
+          "The translator file produces CEF messages in the form {{siem}} expects."
+         ]
+        ]
+       ],
        "Confirm the translator file exists in the `Syslog` folder of the installation.",
        "Confirm the Vault firewall allows outbound traffic to the collector.",
        "Restart the PrivateArk Server service.",
        "Repeat on the disaster recovery Vault, so logging continues after a failover."
       ]
-     ],
-     [
-      "c",
-      "[SYSLOG]\nSyslogServerIP={{collector}}\nSyslogServerPort={{port}}\nSyslogServerProtocol=TCP\nSyslogTranslatorFile=Syslog\\Arcsight.sample.xsl\nSyslogMessageCodeFilter=0-999"
-     ],
-     [
-      "p",
-      "The translator file produces CEF messages in the form {{siem}} expects."
      ]
     ]
    },
@@ -2311,7 +2435,11 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Vault server administrator, at the console",
+   "signin": "Sign in to the primary Vault server console during the change window.",
+   "impact": "**Privileged password access stops while the Vault service restarts.**",
+   "once": true
   },
   {
    "id": "entra",
@@ -2417,7 +2545,13 @@
    "confirmed": [
     "secops",
     "xsiam"
-   ]
+   ],
+   "role": "Application Administrator, plus Privileged Role Administrator to grant consent",
+   "signin": {
+    "default": "Sign in to `https://entra.microsoft.com`.",
+    "sentinel": ""
+   },
+   "impact": "None. This only creates read access."
   },
   {
    "id": "okta",
@@ -2474,7 +2608,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Super Administrator to create the user",
+   "signin": "Sign in to the Okta Admin Console.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "linux",
@@ -2497,7 +2634,7 @@
     "default": [
      [
       "p",
-      "These settings make Linux record the events we need. The agent itself is covered in the agent deployment guide."
+      "These settings make Linux record the events we need."
      ],
      [
       "ol",
@@ -2529,7 +2666,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Root or sudo on each host",
+   "signin": "Open an SSH session to a pilot host with an account that can use sudo.",
+   "impact": "None expected."
   },
   {
    "id": "win",
@@ -2552,81 +2692,89 @@
     "default": [
      [
       "p",
-      "These settings make Windows record the events we need. The agent itself is covered in the agent deployment guide."
+      "These settings make Windows record the events we need."
      ],
      [
       "ol",
       [
        "Create a Group Policy Object named `SIEM-Audit-Policy` and link it to a pilot OU first.",
        "Enable **Audit: Force audit policy subcategory settings** under Security Options.",
-       "Under **Advanced Audit Policy Configuration**, set the subcategories in the table below.",
+       [
+        "Under **Advanced Audit Policy Configuration**, set the subcategories shown here.",
+        [
+         [
+          "t",
+          [
+           "Subcategory",
+           "Success",
+           "Failure",
+           "Applies to"
+          ],
+          [
+           [
+            "Credential Validation",
+            "Yes",
+            "Yes",
+            "Domain controllers"
+           ],
+           [
+            "Kerberos Authentication Service",
+            "Yes",
+            "Yes",
+            "Domain controllers"
+           ],
+           [
+            "Kerberos Service Ticket Operations",
+            "Yes",
+            "Yes",
+            "Domain controllers"
+           ],
+           [
+            "Directory Service Changes",
+            "Yes",
+            "No",
+            "Domain controllers"
+           ],
+           [
+            "Logon, Special Logon",
+            "Yes",
+            "Yes",
+            "All servers"
+           ],
+           [
+            "User Account and Security Group Management",
+            "Yes",
+            "Yes",
+            "All servers"
+           ],
+           [
+            "Process Creation",
+            "Yes",
+            "No",
+            "All servers"
+           ],
+           [
+            "Audit Policy Change",
+            "Yes",
+            "Yes",
+            "All servers"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Set the Security log maximum size to at least 1 GB on domain controllers and 256 MB on member servers, if disk space allows.",
-       "Enable **Turn on PowerShell Script Block Logging** under Administrative Templates > Windows PowerShell.",
+       [
+        "Enable **Turn on PowerShell Script Block Logging** under Administrative Templates > Windows PowerShell.",
+        [
+         [
+          "n",
+          "Command lines and script blocks can contain passwords. Confirm that your data owner accepts this before enabling script block logging."
+         ]
+        ]
+       ],
        "Run `gpupdate /force` on a pilot server, then widen the link after 48 hours without problems."
       ]
-     ],
-     [
-      "t",
-      [
-       "Subcategory",
-       "Success",
-       "Failure",
-       "Applies to"
-      ],
-      [
-       [
-        "Credential Validation",
-        "Yes",
-        "Yes",
-        "Domain controllers"
-       ],
-       [
-        "Kerberos Authentication Service",
-        "Yes",
-        "Yes",
-        "Domain controllers"
-       ],
-       [
-        "Kerberos Service Ticket Operations",
-        "Yes",
-        "Yes",
-        "Domain controllers"
-       ],
-       [
-        "Directory Service Changes",
-        "Yes",
-        "No",
-        "Domain controllers"
-       ],
-       [
-        "Logon, Special Logon",
-        "Yes",
-        "Yes",
-        "All servers"
-       ],
-       [
-        "User Account and Security Group Management",
-        "Yes",
-        "Yes",
-        "All servers"
-       ],
-       [
-        "Process Creation",
-        "Yes",
-        "No",
-        "All servers"
-       ],
-       [
-        "Audit Policy Change",
-        "Yes",
-        "Yes",
-        "All servers"
-       ]
-      ]
-     ],
-     [
-      "n",
-      "Command lines and script blocks can contain passwords. Confirm that your data owner accepts this before enabling script block logging."
      ]
     ]
    },
@@ -2647,7 +2795,10 @@
    "confirmed": [
     "secops",
     "xsiam"
-   ]
+   ],
+   "role": "Domain Admin, or delegated Group Policy rights",
+   "signin": "Sign in to a management server and open the Group Policy Management console.",
+   "impact": "Log volume rises. Watch CPU and disk on domain controllers during the pilot."
   },
   {
    "id": "tenable",
@@ -2752,7 +2903,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Administrator",
+   "signin": "Sign in to `https://cloud.tenable.com`.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "esxi",
@@ -2777,7 +2931,7 @@
     "default": [
      [
       "p",
-      "Run on each ESXi host over SSH, or set `Syslog.global.logHost` through a host profile."
+      "Run these commands on the host. They show the current setting, set the new destination, and open the ESXi firewall for syslog. To set many hosts at once, use `Syslog.global.logHost` in a host profile."
      ],
      [
       "c",
@@ -2807,7 +2961,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Root or an administrator with SSH access",
+   "signin": "Turn on the SSH service for the host in vCenter, then open an SSH session. Turn SSH off again when you finish.",
+   "impact": "None. Virtual machines keep running."
   },
   {
    "id": "vcenter",
@@ -2858,7 +3015,11 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "vCenter Server appliance root",
+   "signin": "Sign in to the vCenter Server Management Interface as root.",
+   "impact": "None. Virtual machines keep running.",
+   "once": true
   },
   {
    "id": "web",
@@ -2913,7 +3074,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Root or sudo on each web server",
+   "signin": "Open an SSH session to the web server.",
+   "impact": "A reload is needed only if you change the log format."
   },
   {
    "id": "iis",
@@ -2967,7 +3131,10 @@
    "confirmed": [
     "secops",
     "xsiam"
-   ]
+   ],
+   "role": "Local administrator on each web server",
+   "signin": "Sign in to the web server and open IIS Manager.",
+   "impact": "None expected. Changing log fields starts a new log file."
   },
   {
    "id": "mssql",
@@ -2990,8 +3157,12 @@
    "steps": {
     "default": [
      [
+      "n",
+      "Agree the scope with us first, because auditing busy tables can affect performance."
+     ],
+     [
       "p",
-      "This writes audit events to the Windows Application log. Agree the scope first, because auditing busy tables can affect performance."
+      "Run these statements. They create an audit that writes sign-ins, role changes and permission changes to the Windows Application log."
      ],
      [
       "c",
@@ -3021,7 +3192,10 @@
    "confirmed": [
     "secops",
     "xsiam"
-   ]
+   ],
+   "role": "sysadmin on each SQL Server instance",
+   "signin": "Connect to the instance in SQL Server Management Studio and open a new query window.",
+   "impact": "Low for the audit groups listed. Test on one instance first."
   },
   {
    "id": "ios",
@@ -3044,12 +3218,16 @@
    "steps": {
     "default": [
      [
+      "p",
+      "Run these commands. They add time stamps, send logs to the collector, and record sign-ins and configuration changes. Change `Loopback0` to your management interface."
+     ],
+     [
       "c",
       "configure terminal\nservice timestamps log datetime msec localtime show-timezone\nlogging host {{collector}} transport udp port {{port}}\nlogging trap informational\nlogging source-interface Loopback0\nlogging origin-id hostname\nlogin on-failure log\nlogin on-success log\narchive\n log config\n  logging enable\n  notify syslog\n  hidekeys\nend\nwrite memory"
      ],
      [
       "p",
-      "Change `Loopback0` to the interface you use for management. NX-OS uses a different syntax, so ask us for it if Nexus is in scope."
+      "NX-OS uses a different syntax. If Nexus switches are in scope, ask us for those commands."
      ]
     ]
    },
@@ -3071,7 +3249,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Privilege level 15",
+   "signin": "Open an SSH session to the switch or router and enter privileged mode with `enable`.",
+   "impact": "None expected. Logging runs alongside normal traffic."
   },
   {
    "id": "meraki",
@@ -3123,7 +3304,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Organization administrator, or full access to the networks",
+   "signin": "Sign in to `https://dashboard.meraki.com` and select the organization and network.",
+   "impact": "None expected. Logging runs alongside normal traffic."
   },
   {
    "id": "umbrella",
@@ -3184,7 +3368,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Full Admin",
+   "signin": "Sign in to the Umbrella dashboard.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "netscaler",
@@ -3206,6 +3393,10 @@
    },
    "steps": {
     "default": [
+     [
+      "p",
+      "Run these commands. They create a syslog action and policy, apply it to the whole appliance, and save."
+     ],
      [
       "c",
       "add audit syslogAction SIEM_act {{collector}} -serverPort {{port}} -logLevel ALL -dateFormat MMDDYYYY -timeZone GMT_TIME\nadd audit syslogPolicy SIEM_pol true SIEM_act\nbind audit syslogGlobal -policyName SIEM_pol -priority 100\nsave ns config"
@@ -3234,7 +3425,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "nsroot, or a superuser policy",
+   "signin": "Open an SSH session to the primary NetScaler node.",
+   "impact": "None expected. Logging runs alongside normal traffic."
   },
   {
    "id": "cloudflare",
@@ -3358,7 +3552,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Administrator, with Logpush permission",
+   "signin": "Sign in to the Cloudflare dashboard and select the account and zone.",
+   "impact": "None. Site traffic is not affected."
   },
   {
    "id": "corelight",
@@ -3441,7 +3638,10 @@
    "confirmed": [
     "secops",
     "xsiam"
-   ]
+   ],
+   "role": "Sensor or Fleet Manager administrator",
+   "signin": "Sign in to the sensor web interface or Fleet Manager.",
+   "impact": "None. The sensor is passive."
   },
   {
    "id": "f5",
@@ -3465,7 +3665,7 @@
     "default": [
      [
       "p",
-      "Run on each device, or on one member and then sync the device group."
+      "Run these commands. They add the collector as a remote syslog server and save the configuration."
      ],
      [
       "c",
@@ -3501,7 +3701,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Administrator with tmsh access",
+   "signin": "Open an SSH session to the active BIG-IP device and open the Advanced Shell.",
+   "impact": "None expected. Logging runs alongside normal traffic."
   },
   {
    "id": "infoblox",
@@ -3563,7 +3766,11 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Grid superuser",
+   "signin": "Sign in to Grid Manager on the Grid Master.",
+   "impact": "Query logging adds load to DNS members, and services restart when settings are applied. Use a change window.",
+   "once": true
   },
   {
    "id": "netskope",
@@ -3621,7 +3828,10 @@
     "secops",
     "xsiam",
     "sentinel"
-   ]
+   ],
+   "role": "Tenant administrator",
+   "signin": "Sign in to your Netskope tenant.",
+   "impact": "None. This only creates read access."
   },
   {
    "id": "zia",
@@ -3738,7 +3948,10 @@
     "xsiam",
     "splunk",
     "sentinel"
-   ]
+   ],
+   "role": "Super Admin with access to Nanolog Streaming Service",
+   "signin": "Sign in to the ZIA Admin Portal.",
+   "impact": "None. Web access is not affected."
   }
  ]
 }
