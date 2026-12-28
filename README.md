@@ -1,7 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-on-color.png">
-  <img src="brand/logo-wide.png" alt="Cyber Warrior Studios" height="110">
-</picture>
+<p align="center">
+  <img src="brand/logo-readme.png" alt="Cyber Warrior Studios" width="560">
+</p>
 
 # SIEM onboarding kit
 
@@ -100,11 +99,12 @@ Replace these files in `brand`, keeping the same names:
 | File | Used on | Best shape |
 |---|---|---|
 | `logo-on-color.png` | Top of the page, on the main color | White or light, transparent background, at least 400 pixels tall |
-| `logo-wide.png` | Word headers, document preview, architecture diagram, this README | Wide, about 3 to 1, readable on white, at least 1,000 pixels wide |
+| `logo-wide.png` | Word headers, document preview, architecture diagram | Wide, about 3 to 1, readable on white, at least 1,000 pixels wide |
 | `logo-tall.png` | Word cover pages, page footer | Square or tall, readable on white, at least 800 pixels tall |
+| `logo-readme.png` | Top of this README | The wide logo on a white background, so it stays readable in GitHub’s dark mode |
 | `icon.png` | Browser tab | Square, 256 by 256 pixels |
 
-If you have only one logo, use it for both `logo-wide.png` and `logo-tall.png`. If a file is missing, that spot is left empty, and covers use the wide logo.
+If you have only one logo, use it for `logo-wide.png`, `logo-tall.png` and `logo-readme.png`. The Branding panel makes `logo-readme.png` and `icon.png` for you. If a file is missing, that spot is left empty, and covers use the wide logo.
 
 Then edit `brand/brand.json`:
 
