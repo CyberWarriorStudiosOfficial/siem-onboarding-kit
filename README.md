@@ -3,8 +3,8 @@
 Import a statement of work, pick a SIEM, and get the project documents as Word files.
 
 - **SIEMs:** Google SecOps, Palo Alto Cortex XSIAM, Splunk Cloud Platform and Microsoft Sentinel, all as cloud services
-- **Recommendations:** architecture diagram, gap assessment, 44 detection rules, 9 health alarms, logging and playbook practices
-- **Log sources:** 50, in `data/sources.json`
+- **Recommendations:** architecture diagram, gap assessment, 53 detection rules, 9 health alarms, logging and playbook practices
+- **Log sources:** 82, in `data/sources.json`
 - **Client folders:** each project can be saved to a private GitHub repository
 
 Everything runs in the browser. There is no server, analytics or outside script. The page contacts only its own site and, after you connect, `api.github.com`.
@@ -75,6 +75,18 @@ Answers are saved with the client folder. They do not edit the original SOW file
 
 The architecture diagram shows the SIEM’s logo in the center. Vendor logos are trademarks, so they are not included, and the product name appears until you add one. Save each official file in `logos/` using the names in `logos/README.md`. To try a logo in your own browser only, open **Architecture** and select **Choose logo**.
 
+## SOW formats the import can read
+
+The import reads Word `.docx` files. It looks for:
+
+- A log source table with a **Log Source** or **Data Source** column and a **GB/Day** column
+- Numbers in brackets, such as `fifteen (15) custom rules`
+- A line ending in `playbooks:` followed by the list, with the tools for each one in brackets
+- Response tools after a line such as `five (5) response platforms:`
+- Contacts, milestones and payments in tables
+
+After each import, check **What was read from the SOW** in the SOW review. Anything shown as **Not found** needs a manual check.
+
 ## Try the demo
 
 Import `sample/demo-sow.docx`. The client is invented, and the SOW contains deliberate mistakes for the review to find.
@@ -88,7 +100,7 @@ Import `sample/demo-sow.docx`. The client is invented, and the SOW contains deli
 | `data/guidance.json` | Detection rules, health alarms, log areas, playbooks, logging practices and references |
 | `js/guide.js` | Matches that guidance to the sources in scope |
 | `js/arch.js` | Architecture diagram and logos |
-| `js/packs.js` | Splunk and Sentinel build guides and searches |
+| `js/packs.js` | Splunk (SC4S and Edge Processor) and Sentinel build guides and searches |
 | `js/docs.js` | Google SecOps and XSIAM build guides, and the shared documents |
 | `js/sow.js` | SOW reading and review rules |
 | `js/github.js` | Saving to GitHub. The default owner and repository are on line 3. |

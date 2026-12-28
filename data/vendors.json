@@ -115,7 +115,9 @@
   },
   "deploy": {
    "cloud1": "One SC4S server",
-   "cloud2": "Two SC4S servers"
+   "cloud2": "Two SC4S servers",
+   "ep1": "One Edge Processor node",
+   "ep2": "Two Edge Processor nodes"
   },
   "many": "cloud2",
   "one": "cloud1",

@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "reviewed": "2026-12-27",
  "attack": "20.2",
  "tactics": [
@@ -336,6 +336,30 @@
     "persistence",
     "privilege-escalation"
    ]
+  },
+  "T1021": {
+   "name": "Remote Services",
+   "tactics": [
+    "lateral-movement"
+   ]
+  },
+  "T1210": {
+   "name": "Exploitation of Remote Services",
+   "tactics": [
+    "lateral-movement"
+   ]
+  },
+  "T1565.001": {
+   "name": "Stored Data Manipulation",
+   "tactics": [
+    "impact"
+   ]
+  },
+  "T1567": {
+   "name": "Exfiltration Over Web Service",
+   "tactics": [
+    "exfiltration"
+   ]
   }
  },
  "rules": [
@@ -351,6 +375,7 @@
     [
      "entra",
      "okta",
+     "ping",
      "win",
      "duo"
     ]
@@ -358,7 +383,8 @@
    "logic": "One address or network fails sign-in to 10 or more accounts within 30 minutes. Raise to critical if any attempt then succeeds.",
    "tune": "Exclude known VPN and office gateways. Set the count from two weeks of normal failures.",
    "test": "Fail sign-in to 10 test accounts from one address.",
-   "play": "account"
+   "play": "account",
+   "kw": "password spray|credential stuffing"
   },
   {
    "id": "ID-02",
@@ -372,13 +398,15 @@
     [
      "entra",
      "okta",
+     "ping",
      "duo"
     ]
    ],
    "logic": "A user receives five or more prompts in 10 minutes and then approves one.",
    "tune": "Ignore users enrolling a new device that day.",
    "test": "Deny four prompts, then approve the fifth on a test account.",
-   "play": "account"
+   "play": "account",
+   "kw": "mfa (fatigue|push|prompt)"
   },
   {
    "id": "ID-03",
@@ -391,13 +419,15 @@
    "need": [
     [
      "entra",
-     "okta"
+     "okta",
+     "ping"
     ]
    ],
    "logic": "Two successful sign-ins need impossible travel speed, and the second uses a new device.",
    "tune": "Exclude corporate VPN exits and mobile carriers. Do not alert on location alone.",
    "test": "Sign in from two test locations.",
-   "play": "account"
+   "play": "account",
+   "kw": "impossible travel"
   },
   {
    "id": "ID-04",
@@ -410,13 +440,15 @@
    "need": [
     [
      "entra",
-     "okta"
+     "okta",
+     "ping"
     ]
    ],
    "logic": "A user or app gains a privileged role outside an approved change or time-limited elevation.",
    "tune": "List the approved role managers. Match to change tickets where possible.",
    "test": "Assign and remove a test role.",
-   "play": "account"
+   "play": "account",
+   "kw": ""
   },
   {
    "id": "ID-05",
@@ -435,7 +467,8 @@
    "logic": "A secret or certificate is added to an app, or an app is granted high-risk permissions.",
    "tune": "Keep a list of deployment accounts that do this normally.",
    "test": "Add a secret to a test app.",
-   "play": "account"
+   "play": "account",
+   "kw": ""
   },
   {
    "id": "ID-06",
@@ -449,13 +482,15 @@
     [
      "entra",
      "okta",
+     "ping",
      "duo"
     ]
    ],
    "logic": "A privileged user changes an MFA method, or any user does so within an hour of a risky sign-in.",
    "tune": "Suppress help desk resets that have a ticket.",
    "test": "Change the method on a test account.",
-   "play": "account"
+   "play": "account",
+   "kw": ""
   },
   {
    "id": "AD-01",
@@ -473,7 +508,8 @@
    "logic": "One account requests service tickets for many services in a short time, or requests weak encryption.",
    "tune": "Baseline scanners and service accounts first.",
    "test": "Request tickets for several test services.",
-   "play": "account"
+   "play": "account",
+   "kw": "kerberoast"
   },
   {
    "id": "AD-02",
@@ -491,7 +527,8 @@
    "logic": "Replication rights are used by an account or host that is not a domain controller or the directory sync server.",
    "tune": "List domain controllers and the sync account. Little else should match.",
    "test": "Use a lab domain only.",
-   "play": "account"
+   "play": "account",
+   "kw": "dcsync"
   },
   {
    "id": "AD-03",
@@ -509,7 +546,8 @@
    "logic": "A member is added to Domain Admins, Enterprise Admins, Backup Operators or another protected group.",
    "tune": "Match to approved changes.",
    "test": "Add and remove a test account in a monitored test group.",
-   "play": "account"
+   "play": "account",
+   "kw": ""
   },
   {
    "id": "AD-04",
@@ -527,7 +565,8 @@
    "logic": "The Security log is cleared on any server.",
    "tune": "Almost no false positives. Do not suppress by host.",
    "test": "Clear the log on a test server.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "AD-05",
@@ -545,7 +584,8 @@
    "logic": "A Group Policy Object is changed outside the change window, or by a new editor.",
    "tune": "List policy administrators and change windows.",
    "test": "Edit an unlinked test policy.",
-   "play": "account"
+   "play": "account",
+   "kw": ""
   },
   {
    "id": "AD-06",
@@ -564,7 +604,8 @@
    "logic": "A new service is created from a network sign-in, with a random name or unusual path.",
    "tune": "Exclude software deployment and monitoring tools.",
    "test": "Install a test service remotely.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "EP-01",
@@ -579,13 +620,16 @@
      "crowd",
      "mde",
      "s1",
+     "cbc",
+     "xdr",
      "win"
     ]
    ],
    "logic": "A process other than approved security tools reads the memory of the Windows sign-in process.",
    "tune": "Exclude the endpoint agent and backup tools by signed path.",
    "test": "Use the EDR vendor’s safe test.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "EP-02",
@@ -600,13 +644,16 @@
      "crowd",
      "mde",
      "s1",
+     "cbc",
+     "xdr",
      "win"
     ]
    ],
    "logic": "PowerShell runs with encoded commands, hidden windows or a download from the internet.",
    "tune": "Exclude signed management scripts by path and parent process.",
    "test": "Run a harmless encoded command.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "EP-03",
@@ -621,13 +668,16 @@
      "crowd",
      "mde",
      "s1",
+     "cbc",
+     "xdr",
      "win"
     ]
    ],
    "logic": "Endpoint protection is stopped, uninstalled or given a broad exclusion.",
    "tune": "Match to approved upgrades.",
    "test": "Request an uninstall on a test host.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "EP-04",
@@ -643,13 +693,16 @@
      "crowd",
      "mde",
      "s1",
+     "cbc",
+     "xdr",
      "win"
     ]
    ],
    "logic": "Shadow copies or backups are deleted, or many files change extension on one host in minutes.",
    "tune": "Exclude backup software by signed path.",
    "test": "Delete a shadow copy on a test host.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": "ransomware (precursor|preparation|activity)|(host|endpoint) ransomware"
   },
   {
    "id": "EP-05",
@@ -663,13 +716,16 @@
     [
      "crowd",
      "mde",
-     "s1"
+     "s1",
+     "cbc",
+     "xdr"
     ]
    ],
    "logic": "Any high or critical endpoint alert on a domain controller, server or executive device.",
    "tune": "Keep the critical asset list current. Pass the vendor’s verdict through unchanged.",
    "test": "Use the EDR vendor’s test detection.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "EP-06",
@@ -685,13 +741,16 @@
      "crowd",
      "mde",
      "s1",
+     "cbc",
+     "xdr",
      "win"
     ]
    ],
    "logic": "Word, Excel, Outlook or a PDF reader starts PowerShell, a command shell or a script host.",
    "tune": "Exclude known add-ins.",
    "test": "Run a harmless macro on a test host.",
-   "play": "phishing"
+   "play": "phishing",
+   "kw": ""
   },
   {
    "id": "LX-01",
@@ -710,7 +769,8 @@
    "logic": "20 or more failures from one address, then a success within an hour.",
    "tune": "Exclude scanners. Use a lower count for internet-facing hosts.",
    "test": "Repeat failures, then sign in to a test host.",
-   "play": "account"
+   "play": "account",
+   "kw": "ssh brute"
   },
   {
    "id": "LX-02",
@@ -725,13 +785,15 @@
     [
      "linux",
      "crowd",
-     "s1"
+     "s1",
+     "cbc"
     ]
    ],
    "logic": "An authorized_keys or sudoers file changes outside configuration management.",
    "tune": "Exclude the configuration tool’s account.",
    "test": "Add a key on a test host.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "PA-01",
@@ -743,13 +805,17 @@
    ],
    "need": [
     [
-     "cyberark"
+     "cyberark",
+     "cyberarkcloud",
+     "delinea",
+     "beyondtrust"
     ]
    ],
    "logic": "A user retrieves far more passwords than normal, or retrieves them outside working hours.",
    "tune": "Baseline each user for two weeks.",
    "test": "Retrieve several test accounts in a row.",
-   "play": "vault"
+   "play": "vault",
+   "kw": ""
   },
   {
    "id": "PA-02",
@@ -761,7 +827,10 @@
    ],
    "need": [
     [
-     "cyberark"
+     "cyberark",
+     "cyberarkcloud",
+     "delinea",
+     "beyondtrust"
     ],
     [
      "win",
@@ -771,7 +840,8 @@
    "logic": "A vaulted account signs in to a server with no matching retrieval in the previous hour.",
    "tune": "Exclude break-glass tests and service accounts.",
    "test": "Sign in with a vaulted test account without checking it out.",
-   "play": "vault"
+   "play": "vault",
+   "kw": ""
   },
   {
    "id": "NW-01",
@@ -784,6 +854,7 @@
    "need": [
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -794,6 +865,7 @@
      "zia",
      "netskope",
      "infoblox",
+     "bluecat",
      "umbrella",
      "corelight"
     ]
@@ -801,7 +873,8 @@
    "logic": "An internal host completes a connection to an address or domain on a high-confidence threat list.",
    "tune": "Alert on allowed traffic only. Expire old indicators.",
    "test": "Add a harmless test address to the list.",
-   "play": "block"
+   "play": "block",
+   "kw": ""
   },
   {
    "id": "NW-02",
@@ -814,6 +887,7 @@
    "need": [
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -828,7 +902,8 @@
    "logic": "A host contacts a rarely seen destination at regular intervals for several hours.",
    "tune": "Exclude update services and monitoring agents.",
    "test": "Schedule a request to a test site every minute.",
-   "play": "block"
+   "play": "block",
+   "kw": "beacon"
   },
   {
    "id": "NW-03",
@@ -841,6 +916,7 @@
    "need": [
     [
      "infoblox",
+     "bluecat",
      "umbrella",
      "corelight"
     ]
@@ -848,7 +924,8 @@
    "logic": "A host sends many long or random-looking queries to one domain.",
    "tune": "Exclude security products and content networks that use long names.",
    "test": "Send generated queries to a test domain.",
-   "play": "block"
+   "play": "block",
+   "kw": "dns tunnel"
   },
   {
    "id": "NW-04",
@@ -861,6 +938,7 @@
    "need": [
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -873,7 +951,8 @@
    "logic": "A rule, NAT or administrator account changes outside the change window, or from a new address.",
    "tune": "Match to change tickets.",
    "test": "Add and remove a disabled rule.",
-   "play": "block"
+   "play": "block",
+   "kw": ""
   },
   {
    "id": "NW-05",
@@ -886,6 +965,7 @@
    "need": [
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -900,7 +980,8 @@
    "logic": "One internal host contacts 50 or more hosts or ports in five minutes.",
    "tune": "Exclude vulnerability scanners and monitoring servers.",
    "test": "Scan a test subnet.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "NW-06",
@@ -913,6 +994,7 @@
    "need": [
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -929,7 +1011,8 @@
    "logic": "A host sends far more data out than its own baseline, especially to a new destination.",
    "tune": "Exclude backup and replication targets.",
    "test": "Upload a large test file to a test site.",
-   "play": "exfil"
+   "play": "exfil",
+   "kw": "edi file|file transfer|exfiltrat"
   },
   {
    "id": "NW-07",
@@ -942,6 +1025,7 @@
    "need": [
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -953,6 +1037,7 @@
     [
      "entra",
      "okta",
+     "ping",
      "duo",
      "win"
     ]
@@ -960,7 +1045,8 @@
    "logic": "A VPN session starts from a country or device not seen for that user in 90 days.",
    "tune": "Handle planned travel through a short-term list.",
    "test": "Connect from a test location.",
-   "play": "account"
+   "play": "account",
+   "kw": ""
   },
   {
    "id": "WB-01",
@@ -973,6 +1059,7 @@
    "need": [
     [
      "cloudflare",
+     "azfd",
      "f5",
      "netscaler",
      "web",
@@ -982,7 +1069,8 @@
    "logic": "An attack pattern is followed by a successful response, or a blocked source then gets one through.",
    "tune": "Exclude approved penetration test addresses.",
    "test": "Send a harmless test pattern to a test site.",
-   "play": "block"
+   "play": "block",
+   "kw": "netscaler exploit|web attack|skimmer"
   },
   {
    "id": "WB-02",
@@ -998,13 +1086,16 @@
      "web",
      "crowd",
      "mde",
-     "s1"
+     "s1",
+     "cbc",
+     "xdr"
     ]
    ],
    "logic": "A web server process starts a shell, or a new script file gets requests from one address only.",
    "tune": "Exclude deployment tools.",
    "test": "Run a harmless command from a test page in a lab.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
   },
   {
    "id": "WB-03",
@@ -1023,7 +1114,8 @@
    "logic": "A user uploads an unusual volume to storage the company does not manage.",
    "tune": "List approved services.",
    "test": "Upload a test file to an unapproved service.",
-   "play": "exfil"
+   "play": "exfil",
+   "kw": ""
   },
   {
    "id": "CL-01",
@@ -1037,13 +1129,15 @@
     [
      "aws",
      "azure",
-     "gcp"
+     "gcp",
+     "oci"
     ]
    ],
    "logic": "A trail, diagnostic setting or log sink is stopped, deleted or narrowed.",
    "tune": "Almost no false positives. Alert every time.",
    "test": "Stop logging in a test account.",
-   "play": "cloud"
+   "play": "cloud",
+   "kw": ""
   },
   {
    "id": "CL-02",
@@ -1057,13 +1151,15 @@
     [
      "aws",
      "azure",
-     "gcp"
+     "gcp",
+     "oci"
     ]
    ],
    "logic": "An identity attaches an administrator policy or role to itself or to a new identity.",
    "tune": "Exclude the infrastructure pipeline’s role.",
    "test": "Attach an administrator policy to a test role.",
-   "play": "cloud"
+   "play": "cloud",
+   "kw": "(cloud|prisma|iam)[^,]*privilege|privilege[^,]*(cloud|iam)"
   },
   {
    "id": "CL-03",
@@ -1077,13 +1173,15 @@
     [
      "aws",
      "azure",
-     "gcp"
+     "gcp",
+     "oci"
     ]
    ],
    "logic": "The cloud root user or an emergency account signs in or creates a key.",
    "tune": "Allow scheduled tests with a ticket.",
    "test": "Run a planned emergency account test.",
-   "play": "cloud"
+   "play": "cloud",
+   "kw": ""
   },
   {
    "id": "CL-04",
@@ -1097,13 +1195,15 @@
     [
      "aws",
      "azure",
-     "gcp"
+     "gcp",
+     "oci"
     ]
    ],
    "logic": "A bucket or container is made public, or public access blocking is removed.",
    "tune": "List approved public sites.",
    "test": "Change a test bucket.",
-   "play": "cloud"
+   "play": "cloud",
+   "kw": "public (bucket|storage)"
   },
   {
    "id": "CL-05",
@@ -1116,13 +1216,16 @@
    ],
    "need": [
     [
+     "wiz",
+     "prismacloud",
      "guard"
     ]
    ],
-   "logic": "GuardDuty reports a high-severity finding.",
+   "logic": "The cloud security service reports a high-severity threat or attack path.",
    "tune": "Suppress approved test accounts only.",
-   "test": "Generate sample findings.",
-   "play": "cloud"
+   "test": "Use the service’s sample findings, if it has them.",
+   "play": "cloud",
+   "kw": ""
   },
   {
    "id": "EM-01",
@@ -1141,7 +1244,8 @@
    "logic": "A rule or setting forwards mail to an outside address, or hides messages.",
    "tune": "List approved shared mailboxes.",
    "test": "Create a rule on a test mailbox.",
-   "play": "account"
+   "play": "account",
+   "kw": "mailbox rule|forwarding"
   },
   {
    "id": "EM-02",
@@ -1154,17 +1258,20 @@
    "need": [
     [
      "proof",
-     "mimecast"
+     "mimecast",
+     "abnormal"
     ],
     [
      "entra",
-     "okta"
+     "okta",
+     "ping"
     ]
    ],
    "logic": "A user clicks a link later rated malicious, then signs in from a new address or device within 24 hours.",
    "tune": "Exclude phishing simulation campaigns.",
    "test": "Use a phishing simulation and a test account.",
-   "play": "phishing"
+   "play": "phishing",
+   "kw": ""
   },
   {
    "id": "EM-03",
@@ -1185,7 +1292,8 @@
    "logic": "A user downloads or shares far more files than normal, or does so shortly before leaving.",
    "tune": "Exclude sync clients on their first run.",
    "test": "Download many test files.",
-   "play": "exfil"
+   "play": "exfil",
+   "kw": ""
   },
   {
    "id": "SA-01",
@@ -1201,13 +1309,17 @@
      "snow",
      "atlassian",
      "github",
-     "slack"
+     "slack",
+     "sap",
+     "workday",
+     "manhattan"
     ]
    ],
    "logic": "A user exports a large report or data set, or gains an administrator permission.",
    "tune": "List reporting accounts and administrators.",
    "test": "Run a large test export.",
-   "play": "exfil"
+   "play": "exfil",
+   "kw": ""
   },
   {
    "id": "DB-01",
@@ -1221,13 +1333,16 @@
    "need": [
     [
      "mssql",
+     "postgres",
+     "azuresql",
      "snowflake"
     ]
    ],
    "logic": "A login gains an administrator role, or one source fails sign-in many times.",
    "tune": "Exclude deployment accounts.",
    "test": "Grant a role to a test login.",
-   "play": "account"
+   "play": "account",
+   "kw": ""
   },
   {
    "id": "VM-01",
@@ -1247,7 +1362,207 @@
    "logic": "SSH is enabled on a host, root signs in directly, or many virtual machines stop within minutes.",
    "tune": "Match to maintenance windows.",
    "test": "Enable SSH on a test host.",
-   "play": "endpoint"
+   "play": "endpoint",
+   "kw": ""
+  },
+  {
+   "id": "OT-01",
+   "name": "Access to an operational technology system outside the approved route",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1021"
+   ],
+   "need": [
+    [
+     "medigate",
+     "nozomi",
+     "dragos",
+     "pi"
+    ]
+   ],
+   "logic": "A host outside the approved jump hosts connects to a controller, engineering workstation or historian.",
+   "tune": "Keep the approved jump host list current. Agree response with operations before launch.",
+   "test": "Connect to a test asset from an unapproved test host.",
+   "play": "ot",
+   "kw": "jump-host|plc|unauthorized (scada|ot)|scada historian"
+  },
+  {
+   "id": "OT-02",
+   "name": "High-severity alert from the OT monitoring platform",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1210"
+   ],
+   "need": [
+    [
+     "medigate",
+     "nozomi",
+     "dragos"
+    ]
+   ],
+   "logic": "The OT platform reports a high-severity threat, or a change to controller logic outside a maintenance window.",
+   "tune": "Pass the platform’s severity through. Match to maintenance windows.",
+   "test": "Use the platform’s test alert.",
+   "play": "ot",
+   "kw": ""
+  },
+  {
+   "id": "OT-03",
+   "name": "Medical or OT device contacts a new internal system",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1021",
+    "T1046"
+   ],
+   "need": [
+    [
+     "medigate",
+     "nozomi",
+     "dragos"
+    ],
+    [
+     "panw",
+     "prismaaccess",
+     "forti",
+     "asa",
+     "ftd",
+     "checkpoint",
+     "srx",
+     "sonic",
+     "meraki",
+     "clearpass",
+     "ise"
+    ]
+   ],
+   "logic": "A device that normally contacts a few systems starts connecting to new ones.",
+   "tune": "Baseline for 30 days. Exclude vendor maintenance addresses.",
+   "test": "Move a test device to a new subnet.",
+   "play": "ot",
+   "kw": "iot lateral|medical iot"
+  },
+  {
+   "id": "HC-01",
+   "name": "Bulk access to or export of patient records",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1213"
+   ],
+   "need": [
+    [
+     "epic"
+    ]
+   ],
+   "logic": "A user opens, prints or exports far more patient records than their role normally does.",
+   "tune": "Baseline by role. Exclude approved reporting accounts.",
+   "test": "Export test patient records.",
+   "play": "exfil",
+   "kw": "(record|ehr)[^,]*export|bulk record"
+  },
+  {
+   "id": "HC-02",
+   "name": "Emergency access to a patient record without follow-up",
+   "sev": "Medium",
+   "pri": 2,
+   "tech": [
+    "T1213"
+   ],
+   "need": [
+    [
+     "epic"
+    ]
+   ],
+   "logic": "A user breaks the glass repeatedly, or opens the record of a colleague or family member.",
+   "tune": "Send to the privacy office first. They own the decision.",
+   "test": "Use the emergency access option on a test patient.",
+   "play": "exfil",
+   "kw": ""
+  },
+  {
+   "id": "PY-01",
+   "name": "Payment or store administration change",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1098.001",
+    "T1565.001"
+   ],
+   "need": [
+    [
+     "shopify",
+     "stripe"
+    ]
+   ],
+   "logic": "A new API key, staff administrator, payout destination or checkout script is added.",
+   "tune": "Match to change tickets. Alert on every payout change.",
+   "test": "Add and remove a test API key.",
+   "play": "account",
+   "kw": "shopify|stripe|api abuse"
+  },
+  {
+   "id": "PY-02",
+   "name": "Payroll or bank details changed after a risky sign-in",
+   "sev": "High",
+   "pri": 2,
+   "tech": [
+    "T1565.001"
+   ],
+   "need": [
+    [
+     "workday"
+    ],
+    [
+     "entra",
+     "okta",
+     "ping"
+    ]
+   ],
+   "logic": "An employee’s payment details change within 24 hours of a new device or MFA change.",
+   "tune": "Confirm with the employee by phone.",
+   "test": "Change the details of a test employee.",
+   "play": "account",
+   "kw": ""
+  },
+  {
+   "id": "SP-01",
+   "name": "Critical SAP authorization or user change",
+   "sev": "High",
+   "pri": 1,
+   "tech": [
+    "T1098"
+   ],
+   "need": [
+    [
+     "sap"
+    ]
+   ],
+   "logic": "A user gains a critical profile such as SAP_ALL, a default user signs in, or audit logging is changed.",
+   "tune": "List Basis administrators and emergency user processes.",
+   "test": "Assign a critical profile to a test user in a non-production system.",
+   "play": "account",
+   "kw": ""
+  },
+  {
+   "id": "DL-01",
+   "name": "Data loss prevention alert on sensitive data",
+   "sev": "High",
+   "pri": 2,
+   "tech": [
+    "T1567"
+   ],
+   "need": [
+    [
+     "purview"
+    ]
+   ],
+   "logic": "A high-severity data loss policy match, or many matches by one user in a day.",
+   "tune": "Tune the policy first, not the SIEM rule.",
+   "test": "Send a file with test card numbers to a test address.",
+   "play": "exfil",
+   "kw": ""
   },
   {
    "id": "VU-01",
@@ -1259,10 +1574,14 @@
    ],
    "need": [
     [
-     "tenable"
+     "tenable",
+     "tenablesc",
+     "qualys",
+     "rapid7"
     ],
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -1273,14 +1592,18 @@
      "crowd",
      "mde",
      "s1",
+     "cbc",
+     "xdr",
      "cloudflare",
-     "f5"
+     "f5",
+     "azfd"
     ]
    ],
    "logic": "An exploit attempt targets a system with a matching unpatched critical vulnerability.",
    "tune": "Needs matching asset names. Refresh scan data weekly.",
    "test": "Match a test event to a test asset.",
-   "play": "block"
+   "play": "block",
+   "kw": ""
   }
  ],
  "health": [
@@ -1346,7 +1669,9 @@
    "mods": [
     "crowd",
     "mde",
-    "s1"
+    "s1",
+    "cbc",
+    "xdr"
    ],
    "why": "Shows what ran on a device. Without it, malware and hands-on attackers are mostly invisible.",
    "fix": "Connect the EDR platform. If there is none, treat it as the first purchase."
@@ -1356,6 +1681,7 @@
    "name": "Firewalls and VPN",
    "mods": [
     "panw",
+    "prismaaccess",
     "forti",
     "asa",
     "ftd",
@@ -1373,7 +1699,9 @@
    "mods": [
     "zia",
     "netskope",
-    "umbrella"
+    "umbrella",
+    "prismaaccess",
+    "akamai"
    ],
    "why": "Shows downloads, uploads and command channels hidden in web traffic.",
    "fix": "Connect the web gateway, or enable URL logging on the firewalls."
@@ -1395,7 +1723,8 @@
    "name": "Email security",
    "mods": [
     "proof",
-    "mimecast"
+    "mimecast",
+    "abnormal"
    ],
    "why": "Phishing is a common way in, and mail logs show who received and clicked.",
    "fix": "Connect the mail gateway, or use Microsoft 365 or Google Workspace mail events as a minimum."
@@ -1427,7 +1756,12 @@
   {
    "rank": "7",
    "name": "Operational technology",
-   "mods": [],
+   "mods": [
+    "medigate",
+    "nozomi",
+    "dragos",
+    "pi"
+   ],
    "why": "Safety and production systems need separate handling.",
    "fix": "ASK"
   },
@@ -1437,7 +1771,8 @@
    "mods": [
     "aws",
     "azure",
-    "gcp"
+    "gcp",
+    "oci"
    ],
    "why": "Shows identity, network and data changes that never touch the office network.",
    "fix": "Collect audit logs from every account, subscription and project."
@@ -1447,7 +1782,9 @@
    "name": "Cloud network flow and threat findings",
    "mods": [
     "vpc",
-    "guard"
+    "guard",
+    "wiz",
+    "prismacloud"
    ],
    "why": "Adds network evidence and ready-made findings to audit logs.",
    "fix": "Add flow logs for production networks and turn on the provider’s threat detection."
@@ -1464,6 +1801,8 @@
    "name": "Databases",
    "mods": [
     "mssql",
+    "postgres",
+    "azuresql",
     "snowflake"
    ],
    "why": "Shows direct access to the most sensitive data.",
@@ -1472,7 +1811,9 @@
   {
    "rank": "11",
    "name": "Mobile device management",
-   "mods": [],
+   "mods": [
+    "jamf"
+   ],
    "why": "Shows lost, unmanaged or altered devices.",
    "fix": "ASK"
   },
@@ -1481,6 +1822,7 @@
    "name": "DNS",
    "mods": [
     "infoblox",
+    "bluecat",
     "umbrella",
     "corelight"
    ],
@@ -1509,6 +1851,7 @@
    "mods": [
     "entra",
     "okta",
+    "ping",
     "duo"
    ],
    "why": "Most cloud attacks start with a valid sign-in.",
@@ -1518,7 +1861,10 @@
    "rank": "+",
    "name": "Privileged access management",
    "mods": [
-    "cyberark"
+    "cyberark",
+    "cyberarkcloud",
+    "delinea",
+    "beyondtrust"
    ],
    "why": "Shows use of the accounts that can do the most damage.",
    "fix": "Collect vault retrievals, sessions and administrator actions."
@@ -1538,6 +1884,7 @@
    "name": "Internet-facing web applications",
    "mods": [
     "cloudflare",
+    "azfd",
     "f5",
     "netscaler",
     "web",
@@ -1550,7 +1897,10 @@
    "rank": "+",
    "name": "Vulnerability data",
    "mods": [
-    "tenable"
+    "tenable",
+    "tenablesc",
+    "qualys",
+    "rapid7"
    ],
    "why": "Tells analysts whether an attack could have worked.",
    "fix": "Send weekly scan results with asset names."
@@ -1564,7 +1914,13 @@
     "atlassian",
     "github",
     "slack",
-    "box"
+    "box",
+    "epic",
+    "sap",
+    "workday",
+    "manhattan",
+    "shopify",
+    "stripe"
    ],
    "why": "Shows misuse of customer, code or company data.",
    "fix": "Start with applications that hold regulated or customer data."
@@ -1574,7 +1930,7 @@
   {
    "id": "phishing",
    "name": "Phishing report or malicious email",
-   "match": "phish",
+   "match": "phish|suspicious email|mailbox purge",
    "when": [
     "A user reports an email, or the mail gateway rates a delivered message as malicious."
    ],
@@ -1582,6 +1938,7 @@
     [
      "proof",
      "mimecast",
+     "abnormal",
      "m365",
      "gws"
     ]
@@ -1627,7 +1984,7 @@
   {
    "id": "endpoint",
    "name": "Compromised endpoint or ransomware",
-   "match": "isolat|malware|ransom|endpoint",
+   "match": "isolat|malware|ransom|endpoint|quarantine",
    "when": [
     "A high-severity endpoint alert, credential theft or mass file change."
    ],
@@ -1635,7 +1992,9 @@
     [
      "crowd",
      "mde",
-     "s1"
+     "s1",
+     "cbc",
+     "xdr"
     ]
    ],
    "steps": [
@@ -1679,7 +2038,7 @@
   {
    "id": "account",
    "name": "Compromised account",
-   "match": "lockout|revoc|account|session",
+   "match": "lockout|revoc|account|session|identity|token",
    "when": [
     "A risky sign-in, MFA abuse, new privilege or suspicious mailbox rule."
    ],
@@ -1687,6 +2046,7 @@
     [
      "entra",
      "okta",
+     "ping",
      "win"
     ]
    ],
@@ -1738,6 +2098,7 @@
    "need": [
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -1748,6 +2109,7 @@
      "zia",
      "netskope",
      "infoblox",
+     "bluecat",
      "umbrella",
      "corelight"
     ]
@@ -1802,6 +2164,7 @@
      "aws",
      "azure",
      "gcp",
+     "oci",
      "guard"
     ]
    ],
@@ -1852,7 +2215,10 @@
    ],
    "need": [
     [
-     "cyberark"
+     "cyberark",
+     "cyberarkcloud",
+     "delinea",
+     "beyondtrust"
     ]
    ],
    "steps": [
@@ -1896,13 +2262,14 @@
   {
    "id": "exfil",
    "name": "Possible data theft",
-   "match": "exfil|data loss|data theft",
+   "match": "exfil|data loss|data theft|bulk export",
    "when": [
     "A large upload, mass download or bulk export."
    ],
    "need": [
     [
      "panw",
+     "prismaaccess",
      "forti",
      "asa",
      "ftd",
@@ -1947,6 +2314,146 @@
     [
      "Learn",
      "Adjust access and sharing rules.",
+     "Analyst"
+    ]
+   ]
+  },
+  {
+   "id": "ot",
+   "name": "Operational technology or medical device alert",
+   "match": "\\bot\\b|jump-host|scada|medical|\\bics\\b",
+   "when": [
+    "An OT platform alert, or access to a controller outside the approved route."
+   ],
+   "need": [
+    [
+     "medigate",
+     "nozomi",
+     "dragos",
+     "pi"
+    ]
+   ],
+   "steps": [
+    [
+     "Collect",
+     "Get the asset, its role in the process, the source of the traffic and any open maintenance work.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Call the control room or clinical engineering. Confirm whether the activity is expected.",
+     "Analyst"
+    ],
+    [
+     "Decide",
+     "The site operations lead decides on any action that could affect safety, care or production.",
+     "Analyst"
+    ],
+    [
+     "Contain",
+     "Block the access path at the IT side first: the jump host, remote session or firewall rule.",
+     "Approval"
+    ],
+    [
+     "Contain",
+     "Isolate an OT or medical device only with the operations lead’s approval and a manual fallback in place.",
+     "Approval"
+    ],
+    [
+     "Recover",
+     "Compare controller logic with the known good copy before returning to normal.",
+     "Analyst"
+    ],
+    [
+     "Learn",
+     "Update the approved route list and the asset record.",
+     "Analyst"
+    ]
+   ]
+  },
+  {
+   "id": "notify",
+   "name": "Critical incident escalation",
+   "match": "escalat|paging|war-room|notification|ticket",
+   "when": [
+    "Any critical incident, or one that meets the agreed notification rules."
+   ],
+   "need": [],
+   "steps": [
+    [
+     "Collect",
+     "Build a one-page summary: what happened, systems affected, actions taken and what is unknown.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Look for an open ticket on the same incident, so only one is created.",
+     "Automatic"
+    ],
+    [
+     "Contain",
+     "Open the ticket and the incident channel, and page the on-call lead.",
+     "Automatic"
+    ],
+    [
+     "Decide",
+     "The incident lead sets the severity and decides who joins.",
+     "Analyst"
+    ],
+    [
+     "Check",
+     "Ask legal and privacy whether notification duties and deadlines apply.",
+     "Analyst"
+    ],
+    [
+     "Recover",
+     "Keep the ticket and the SIEM case in step until both close.",
+     "Automatic"
+    ],
+    [
+     "Learn",
+     "Record time to page and time to acknowledge.",
+     "Automatic"
+    ]
+   ]
+  },
+  {
+   "id": "entity",
+   "name": "High-risk user or device review",
+   "match": "entity|risk",
+   "when": [
+    "A user or device passes the agreed risk score."
+   ],
+   "need": [],
+   "steps": [
+    [
+     "Collect",
+     "List every event that added to the score, with the user’s role and the device’s importance.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Look up addresses, files and domains in threat intelligence.",
+     "Automatic"
+    ],
+    [
+     "Check",
+     "Look for the same pattern on related users and devices.",
+     "Automatic"
+    ],
+    [
+     "Decide",
+     "Close with a reason, watch, or raise an incident.",
+     "Analyst"
+    ],
+    [
+     "Contain",
+     "Start the matching playbook for the account or device.",
+     "Approval"
+    ],
+    [
+     "Learn",
+     "Lower the score of any rule that keeps adding noise.",
      "Analyst"
     ]
    ]
@@ -2062,6 +2569,10 @@
   "Endpoint": [
    "Detections, process creation, network connections and sensor health",
    "Library load events at first"
+  ],
+  "Operational technology": [
+   "Alerts, asset changes, remote sessions, controller logic changes and sign-ins",
+   "Raw process values and routine polling"
   ],
   "Operating systems": [
    "Sign-ins, privilege use, account and group changes, services, scheduled tasks and script logging",

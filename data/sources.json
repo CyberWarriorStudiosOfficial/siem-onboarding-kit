@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "reviewed": "2026-12-27",
  "note": "Selected for common enterprise use. This is not a ranked list. Client steps need an engineer review before use.",
  "sources": [
@@ -4746,6 +4746,2186 @@
    "role": "Super Admin with access to Nanolog Streaming Service",
    "signin": "Sign in to the ZIA Admin Portal.",
    "impact": "None. Web access is not affected."
+  },
+  {
+   "id": "ping",
+   "name": "PingFederate and PingOne",
+   "category": "Identity",
+   "match": "ping ?federate|ping ?one|ping identity",
+   "team": "Identity administrator",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "PING_FEDERATE",
+    "xsiam": "ping_identity_pingfederate_raw",
+    "splunk": "pingfederate:audit",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "These steps cover PingFederate. PingOne is a separate cloud service. If you use it, also create a worker application with the Identity Data Read Only role, and send us its environment ID, client ID and secret."
+     ],
+     [
+      "ol",
+      [
+       "On each PingFederate server, back up `log4j2.xml` in `pingfederate/server/default/conf`.",
+       "In that file, enable the `SecurityAudit2CEF` appender, and make sure the `SecurityAudit` logger refers to it.",
+       "Set the server to `{{collector}}` and the port to `{{port}}`. Use TCP.",
+       "Restart the PingFederate service on one node at a time, so sign-in stays available."
+      ]
+     ]
+    ]
+   },
+   "verify": "Sign in through PingFederate with a test account and send us the time.",
+   "undo": "Restore the saved `log4j2.xml` and restart the service.",
+   "siem": {
+    "secops": [
+     "PingOne uses its own log type, `PING_ONE`."
+    ],
+    "splunk": [
+     "Confirm the sourcetype with the add-on you install."
+    ],
+    "sentinel": [
+     "Collect with the **Common Event Format (CEF) via AMA** connector. Use the vendor solution for its rules and parser.",
+     "PingOne has its own connector and writes to `PingOne_AuditActivitiesV2_CL`."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "PingFederate server administrator",
+   "signin": "Sign in to the first PingFederate server.",
+   "impact": "**Sign-in is unavailable on each node while its service restarts.** Do one node at a time.",
+   "port": 1532,
+   "proto": "TCP",
+   "vp": [
+    "Ping Identity",
+    "PingFederate",
+    "CEF"
+   ],
+   "filter": "DeviceVendor has \"Ping\""
+  },
+  {
+   "id": "cyberarkcloud",
+   "name": "CyberArk Privilege Cloud",
+   "category": "Identity",
+   "match": "cyber-?ark privilege cloud|privilege cloud|cyber-?ark (identity|isp)",
+   "team": "Privileged access team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "CYBERARK_PRIVILEGE_CLOUD",
+    "xsiam": "cyberark_isp_raw",
+    "splunk": "cyberark:audit",
+    "sentinel": "CyberArk_AuditEvents_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "This is the CyberArk cloud service. It does not use the Vault server settings file."
+     ],
+     [
+      "ol",
+      [
+       "In Identity Administration, open **Apps & Widgets > Web Apps** and add the custom **OAuth2 Server** app. Give it an application ID such as `siemapp`.",
+       "On the **Tokens** tab, choose `jwtRS256` and select **Client Creds**.",
+       "On the **Scope** tab, add `isp.audit.events:read`.",
+       [
+        "On the **Advanced** tab, add this script.",
+        [
+         [
+          "c",
+          "setClaim('tenant_id', TenantData.Get(\"CybrTenantID\"));\nsetClaim('aud', 'cyberark.isp.audit');"
+         ]
+        ]
+       ],
+       "Under **Core Services > Users**, add a user for the SIEM and select **is OAuth confidential client**.",
+       "On the web app’s **Permissions** tab, give that user Grant, View, Run and Automatically Deploy.",
+       "In the **Administration** space, open **My environment > Integrations > Export to SIEM**, create an integration, and copy the API key.",
+       "Send the web app ID, client ID, client secret, API key and tenant addresses through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The integration shows as active under **Export to SIEM**.",
+   "undo": "Delete the SIEM integration, the service user and the web app.",
+   "siem": {
+    "secops": [
+     "Create the feed or collection job from Google’s guide for this product, and use version 2 for storage feeds."
+    ],
+    "xsiam": [
+     "Add the data source or Marketplace pack for this product."
+    ],
+    "splunk": [
+     "Install the vendor or Splunkbase add-on, and confirm the sourcetype it sets."
+    ],
+    "sentinel": [
+     "Install the CyberArk Audit solution. The connector may appear under the vendor’s newer product name."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "CyberArk Identity system administrator",
+   "signin": "Sign in to the CyberArk Identity Administration portal.",
+   "impact": "None. This only creates read access.",
+   "cred": "Web app ID, client ID, client secret, API key and tenant addresses",
+   "perm": {
+    "default": "OAuth scope `isp.audit.events:read`"
+   }
+  },
+  {
+   "id": "delinea",
+   "name": "Delinea Secret Server",
+   "category": "Identity",
+   "match": "delinea|thycotic|secret server",
+   "team": "Privileged access team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "DELINEA_SECRET_SERVER",
+    "xsiam": "thycotic_software_secret_server_raw",
+    "splunk": "thycotic:syslog",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Admin > Configuration**, open the **General** tab and select **Edit**.",
+       "Under **Application Settings**, select **Enable Syslog/CEF Logging**.",
+       "Set the server to `{{collector}}` and the port to `{{port}}`.",
+       "Set the protocol to TCP. If we have agreed encrypted transport, choose Secure TCP.",
+       "Set the time zone to UTC and select **Save**."
+      ]
+     ]
+    ]
+   },
+   "verify": "View a test secret and send us the time and the secret’s name, not its value.",
+   "undo": "Clear **Enable Syslog/CEF Logging** and save.",
+   "siem": {
+    "secops": [
+     "Older documents use the name Thycotic. The current log type is the Delinea one."
+    ],
+    "sentinel": [
+     "Collect with the **Common Event Format (CEF) via AMA** connector. Use the vendor solution for its rules and parser."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Secret Server administrator",
+   "signin": "Sign in to the Secret Server web console.",
+   "impact": "None expected. Logging runs in the background.",
+   "port": 1533,
+   "proto": "TCP",
+   "vp": [
+    "Thycotic Software",
+    "Secret Server",
+    "CEF"
+   ],
+   "filter": "DeviceVendor has \"Thycotic\" or DeviceVendor has \"Delinea\""
+  },
+  {
+   "id": "beyondtrust",
+   "name": "BeyondTrust Password Safe",
+   "category": "Identity",
+   "match": "beyond ?trust|password safe|beyondinsight",
+   "team": "Privileged access team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "BEYONDTRUST_BEYONDINSIGHT",
+    "xsiam": "beyondtrust_passwordsafe_raw",
+    "splunk": "beyondtrust:passwordsafe",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Configuration > General > Connectors** and select **Create New Connector**.",
+       "Enter a name, choose **Syslog Event Forwarder**, and select **Create Connector**.",
+       "Leave **Active** on and set the output pipeline to TCP.",
+       "Set the server to `{{collector}}` and the port to `{{port}}`.",
+       "Choose the comma delimited or tab delimited format, and tell us which.",
+       "Select the events to forward. Include sign-ins, password requests, approvals, sessions and configuration changes.",
+       "Select **Test Connector**, then **Create Connector**."
+      ]
+     ]
+    ]
+   },
+   "verify": "Request a test password and send us the time.",
+   "undo": "Set the connector’s **Active** option to off, or delete it.",
+   "siem": {
+    "secops": [
+     "Password Safe events arrive through BeyondInsight, which has its own log type."
+    ],
+    "sentinel": [
+     "Collect with **Syslog via AMA**. A parser may need to be written."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ],
+   "role": "BeyondInsight administrator",
+   "signin": "Sign in to the BeyondInsight console.",
+   "impact": "None expected. Logging runs in the background.",
+   "port": 1534,
+   "proto": "TCP",
+   "vp": [
+    "BeyondTrust",
+    "PasswordSafe",
+    "Raw"
+   ]
+  },
+  {
+   "id": "cbc",
+   "name": "VMware Carbon Black Cloud",
+   "category": "Endpoint",
+   "match": "(vmware )?carbon ?black( cloud)?",
+   "team": "Endpoint team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "CB_EDR",
+    "xsiam": "vmware_carbon_black_cloud_raw",
+    "splunk": "vmware:cbc:s3:events",
+    "sentinel": "CarbonBlack_Alerts_CL"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Go to **Settings > API Access > Access Levels** and add a level with read permission for alerts and audit logs.",
+       "On the **API Keys** tab, add a key that uses this access level.",
+       "Copy the API ID, API secret key and organization key.",
+       "Send the details through the agreed secure channel."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "n",
+      "This sends data through an Amazon S3 bucket. Your cloud team needs to be involved."
+     ],
+     [
+      "ol",
+      [
+       "Create an S3 bucket in the same AWS region as your Carbon Black Cloud organization, with a queue for new object notices. We will send the settings.",
+       "Add the bucket policy from the Carbon Black Data Forwarder guide, so the service can write to it.",
+       "In Carbon Black Cloud, go to **Settings > Data Forwarders** and select **Add Forwarder**.",
+       "Create one forwarder for alerts and one for endpoint events. Tell us before you turn on endpoint events, because the volume is large.",
+       "Send the bucket name, region, queue address and read-only role details to us."
+      ]
+     ]
+    ]
+   },
+   "verify": "The forwarder or key shows as active, with a recent status.",
+   "undo": "Delete the forwarder or API key, then remove the bucket access.",
+   "siem": {
+    "secops": [
+     "Use the Amazon S3 V2 feed. Confirm the parser accepts the Data Forwarder format before going live."
+    ],
+    "xsiam": [
+     "Add the Carbon Black Endpoint Standard event collector. It collects alerts and audit logs, not raw endpoint events."
+    ],
+    "splunk": [
+     "Install the Carbon Black Cloud app and an S3 input. Confirm the sourcetype it sets."
+    ],
+    "sentinel": [
+     "Install the VMware Carbon Black Cloud via AWS S3 connector and deploy its AWS templates."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Carbon Black Cloud administrator, and an AWS administrator for the bucket",
+   "signin": "Sign in to the Carbon Black Cloud console.",
+   "impact": "None on endpoints. Storage adds AWS cost.",
+   "cred": "S3 bucket, queue and role, or API ID, secret and organization key",
+   "perm": {
+    "default": "Read access to the bucket and queue only",
+    "xsiam": "Read permission for alerts and audit logs"
+   }
+  },
+  {
+   "id": "tanium",
+   "name": "Tanium Threat Response",
+   "category": "Endpoint",
+   "match": "tanium( threat response)?",
+   "team": "Endpoint team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "TANIUM_TH",
+    "xsiam": "tanium_threat_response_raw",
+    "splunk": "tanium:threatresponse",
+    "sentinel": "TaniumThreatResponseAlerts_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Modules > Connect** and create a connection with a clear name.",
+       "Set the source to **Event**, the event group to **Tanium Threat Response**, and select **Match Alerts Raw**.",
+       "Set the destination to **Socket Receiver** and give it a unique name.",
+       "Set the server to `{{collector}}` and the port to `{{port}}`. Use TCP.",
+       "Set the format to **JSON** and keep the timestamp in UTC.",
+       "Select **Listen for this Event** and save."
+      ]
+     ]
+    ],
+    "splunk": [
+     [
+      "ol",
+      [
+       "Get the collector address and token from our engineer through the secure channel.",
+       "Go to **Modules > Connect** and create a connection.",
+       "Set the source to **Event**, the event group to **Tanium Threat Response**, and select **Match Alerts Raw**.",
+       "Set the destination to the Splunk or HTTP option. Enter the address and token.",
+       "Set the format to **JSON** and save."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Get the connection file from our engineer. It is created when the Sentinel connector is deployed.",
+       "Go to **Modules > Connect** and import the connections in the file.",
+       "Enter the application ID and secret we send you.",
+       "Run the Threat Response alert connection once and confirm it succeeds."
+      ]
+     ]
+    ]
+   },
+   "verify": "Run the connection once. Its last run shows as successful.",
+   "undo": "Disable or delete the connection.",
+   "siem": {
+    "secops": [
+     "Tanium has several log types. Match the one for each module you connect."
+    ],
+    "splunk": [
+     "Create an HEC token for Tanium with its own index."
+    ],
+    "sentinel": [
+     "Deploy Tanium’s push connector. It creates the tables and the connection file."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Connect administrator",
+   "signin": "Sign in to the Tanium console.",
+   "impact": "None expected. Logging runs in the background.",
+   "port": 1535,
+   "proto": "TCP",
+   "vp": [
+    "tanium",
+    "threat_response",
+    "JSON"
+   ],
+   "cred": "Collector address and token, provided by us",
+   "perm": {
+    "default": "Permission to create connections in the Connect module"
+   }
+  },
+  {
+   "id": "jamf",
+   "name": "Jamf Pro and Jamf Protect",
+   "category": "Endpoint",
+   "match": "jamf( pro| protect)?",
+   "team": "Apple device team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "JAMF_PROTECT",
+    "xsiam": "jamf_protect_raw",
+    "splunk": "jamf:protect",
+    "sentinel": "jamfprotectalerts_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "Jamf Pro manages devices and Jamf Protect detects threats. These steps cover Jamf Protect. Tell us if you also want Jamf Pro administrator changes."
+     ],
+     [
+      "ol",
+      [
+       "Go to **Administrative > API Clients** and create a client named `SIEM-{{siem}}` with a read-only role.",
+       "Copy the client ID, password and endpoint address. The password is shown once.",
+       "Send the details through the agreed secure channel."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "n",
+      "Jamf Pro manages devices and Jamf Protect detects threats. These steps cover Jamf Protect. Tell us if you also want Jamf Pro administrator changes."
+     ],
+     [
+      "ol",
+      [
+       "Agree the storage bucket with our engineer.",
+       "Go to **Administrative > Data > Data Forwarding** and enter the bucket details.",
+       "Select alerts and unified logs. Tell us before you turn on telemetry, because the volume is large.",
+       "Save and confirm the status is healthy."
+      ]
+     ]
+    ],
+    "sentinel": [
+     [
+      "n",
+      "Jamf Pro manages devices and Jamf Protect detects threats. These steps cover Jamf Protect. Tell us if you also want Jamf Pro administrator changes."
+     ],
+     [
+      "ol",
+      [
+       "Get the endpoint, rule ID, application ID and secret from our engineer through the secure channel.",
+       "Go to **Administrative > Data > Data Forwarding** and open the Microsoft Sentinel option.",
+       "Enter the values, select alerts and unified logs, and save."
+      ]
+     ]
+    ]
+   },
+   "verify": "The client or forwarding setting shows as active in Jamf Protect.",
+   "undo": "Delete the API client, or turn off data forwarding.",
+   "siem": {
+    "secops": [
+     "Use a separate feed for each type. Jamf Pro uses `JAMF_PRO`, and telemetry uses `JAMF_TELEMETRY_V2`."
+    ],
+    "xsiam": [
+     "Add the Jamf Protect event collector. Jamf Pro uses webhooks to an HTTP collector and lands in `jamf_pro_raw`."
+    ],
+    "splunk": [
+     "Install the Jamf Protect add-on, or receive the data with HEC."
+    ],
+    "sentinel": [
+     "Deploy the Jamf Protect Push Connector. Give Jamf the endpoint, rule ID, application ID and secret it creates."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Jamf Protect administrator",
+   "signin": "Sign in to the Jamf Protect console.",
+   "impact": "None. This only creates read access.",
+   "cred": "API client ID and password, or forwarding destination details",
+   "perm": {
+    "default": "Read-only API client role",
+    "sentinel": "None in Jamf. The Entra application we create can only write to its own collection rule"
+   }
+  },
+  {
+   "id": "xdr",
+   "name": "Palo Alto Cortex XDR",
+   "category": "Endpoint",
+   "match": "(palo alto (networks )?)?cortex xdr( agents?)?",
+   "team": "Endpoint team",
+   "kind": {
+    "xsiam": "native",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "PAN_CORTEX_XDR_EVENTS",
+    "xsiam": "xdr_data",
+    "splunk": "pan:xdr_incident",
+    "sentinel": "PaloAltoCortexXDR_Incidents_CL"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Get the agent installers from our engineer for each operating system.",
+       "Tell us which other endpoint protection is installed, so the two do not conflict.",
+       "Install the agent on two or three pilot hosts through your software deployment tool.",
+       "Open the agent on each pilot host and confirm it shows as connected.",
+       "After 48 hours without problems, continue in waves."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Settings > Configurations > API Keys** and select **New Key**.",
+       "Choose a standard or advanced key as our engineer advises, and the **Viewer** role.",
+       "Set an expiry date and record it.",
+       "Copy the key, key ID and API address. The key is shown once.",
+       "Send the details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The agents show as connected, or the key appears in the API key list.",
+   "undo": "Remove the pilot agents through the deployment tool, or delete the API key.",
+   "siem": {
+    "secops": [
+     "`PAN_EDR` is the older label for endpoint data. Confirm which one matches the export."
+    ],
+    "xsiam": [
+     "Create the installers and assign prevention and agent settings profiles. No connector is needed."
+    ],
+    "splunk": [
+     "Use the Palo Alto Networks add-on with the XDR API input."
+    ],
+    "sentinel": [
+     "Install the Palo Alto Cortex XDR connector. It writes incidents, alerts, endpoints and audit logs to separate tables."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Cortex administrator. Agent rollout also needs software deployment rights",
+   "signin": "Sign in to the Cortex console, or your software deployment tool.",
+   "impact": "Agents can affect other endpoint protection. Test on a pilot first.",
+   "cred": "API key, key ID and API address",
+   "perm": {
+    "default": "Viewer role"
+   },
+   "natfrom": " hosts"
+  },
+  {
+   "id": "prismaaccess",
+   "name": "Palo Alto Prisma Access",
+   "category": "Web and network",
+   "match": "(palo alto )?prisma access",
+   "team": "Network security team",
+   "kind": {
+    "xsiam": "native",
+    "secops": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "PAN_FIREWALL",
+    "xsiam": "panw_ngfw_traffic_raw",
+    "splunk": "pan:firewall_cloud",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Confirm Prisma Access sends logs to Strata Logging Service in the same account as the XSIAM tenant. Tell us if it does not.",
+       "Send us the Strata Logging Service instance name and region.",
+       "Confirm that log forwarding is on for traffic, threat, URL, GlobalProtect and authentication logs in your security rules."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "ol",
+      [
+       "Open **Strata Logging Service > Log Forwarding** and add a profile.",
+       "Get the destination address and certificate details from our engineer.",
+       "Add filters for traffic, threat, URL, GlobalProtect and authentication logs.",
+       "Save the profile and confirm its status is running."
+      ]
+     ]
+    ]
+   },
+   "verify": "Browse a test site through Prisma Access and send us the time and user.",
+   "undo": "Delete the forwarding profile, or remove the link to the tenant.",
+   "siem": {
+    "secops": [
+     "Logs leave through Strata Logging Service. Agree the receiving method first, because the collector must be reachable from the internet with TLS."
+    ],
+    "xsiam": [
+     "Connect the Strata Logging Service instance as a data source. Prisma Access and firewall logs can share datasets, so check the source field."
+    ],
+    "splunk": [
+     "Receive with HEC and install the Palo Alto Networks add-on."
+    ],
+    "sentinel": [
+     "Forward as CEF over TLS to a forwarder that the service can reach. Agree the design with the network team."
+    ]
+   },
+   "confirmed": [
+    "secops"
+   ],
+   "role": "Prisma Access and Strata Logging Service administrator",
+   "signin": "Sign in to Strata Cloud Manager.",
+   "impact": "None expected. Logging runs in the background.",
+   "cred": "Destination address and certificate, provided by us",
+   "perm": {
+    "default": "Log forwarding administrator"
+   },
+   "natfrom": " cloud service",
+   "filter": "DeviceVendor has \"Palo Alto\""
+  },
+  {
+   "id": "akamai",
+   "name": "Akamai Enterprise Application Access",
+   "category": "Web and network",
+   "match": "akamai",
+   "team": "Network security team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "AKAMAI_EAA",
+    "xsiam": "Custom dataset",
+    "splunk": "akamai:eaa",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "These steps cover Enterprise Application Access. Akamai web application firewall events use a different interface, the SIEM API. Tell us if you need those too."
+     ],
+     [
+      "ol",
+      [
+       "In Enterprise Center, create an API key and secret for the access and administrator audit feeds.",
+       "Choose a Linux host to run Akamai’s Unified Log Streamer. It pulls the logs and sends them to the collector.",
+       "Install the current release from Akamai’s repository, and enter the key and secret in its settings file. Make that file readable only by its service account.",
+       "Set the input to EAA and create one feed for access logs and one for administrator audit logs.",
+       "Set the output to TCP. Set the server to `{{collector}}` and the port to `{{port}}`.",
+       "Start the service and set it to start after a reboot."
+      ]
+     ]
+    ]
+   },
+   "verify": "Open an application through Enterprise Application Access and send us the time and user.",
+   "undo": "Stop the service and delete the API key.",
+   "siem": {
+    "secops": [
+     "Web firewall events use `AKAMAI_WAF` or `AKAMAI_SIEM_CONNECTOR`, not this log type."
+    ],
+    "xsiam": [
+     "The Marketplace pack covers the web firewall in `akamai_waf_raw`, not application access. Plan a parsing rule for these logs."
+    ],
+    "splunk": [
+     "The sourcetype `akamaisiem` belongs to web firewall events. Use a separate one for application access."
+    ],
+    "sentinel": [
+     "Collect with **Syslog via AMA**. Plan a parser."
+    ]
+   },
+   "confirmed": [
+    "secops"
+   ],
+   "role": "Enterprise Center administrator, and an administrator on the Linux host",
+   "signin": "Sign in to Akamai Control Center and open Enterprise Center.",
+   "impact": "None for users. One small Linux host is needed.",
+   "port": 1536,
+   "proto": "TCP",
+   "vp": [
+    "akamai",
+    "eaa",
+    "JSON"
+   ]
+  },
+  {
+   "id": "bluecat",
+   "name": "BlueCat DNS and DHCP",
+   "category": "Web and network",
+   "match": "blue ?cat( integrity)?",
+   "team": "Network services team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "BLUECAT_DDI",
+    "xsiam": "bluecat_address_manager_raw",
+    "splunk": "bluecat:dns",
+    "sentinel": "Syslog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "In Address Manager, open the **Administration** tab. Under **General**, select **Service Configuration**.",
+       "Choose the service type **Syslog**. Under **Syslog Server**, enter `{{collector}}` and select **Add**, then **Update**.",
+       "Set the port to `{{port}}` where your version allows it. Tell us if it only supports 514.",
+       "For each DNS and DHCP server, open its **Service Configuration** and repeat the syslog settings.",
+       "Turn on DNS query logging for the servers in scope. Start with one server and check its load before you continue.",
+       "Confirm the time zone is UTC on every server."
+      ]
+     ]
+    ]
+   },
+   "verify": "Look up a test name from a client and send us the time, client address and name.",
+   "undo": "Remove the syslog server and turn off query logging.",
+   "siem": {
+    "xsiam": [
+     "The Marketplace pack covers Address Manager. Check that DNS query events also parse."
+    ],
+    "sentinel": [
+     "Collect with **Syslog via AMA** and plan a parser."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ],
+   "role": "Address Manager administrator",
+   "signin": "Sign in to BlueCat Address Manager.",
+   "impact": "Query logging adds load to DNS servers. Start with one.",
+   "port": 1537,
+   "proto": "UDP",
+   "vp": [
+    "bluecat",
+    "address_manager",
+    "Raw"
+   ]
+  },
+  {
+   "id": "azfd",
+   "name": "Azure Front Door and Web Application Firewall",
+   "category": "Web and network",
+   "match": "azure front ?door( & app waf)?|application gateway|azure waf|app waf",
+   "team": "Azure platform team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "AZURE_FRONT_DOOR",
+    "xsiam": "msft_azure_waf_raw",
+    "splunk": "mscs:azure:eventhub",
+    "sentinel": "AzureDiagnostics"
+   },
+   "steps": {
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Open the Front Door profile and select **Diagnostic settings > Add diagnostic setting**.",
+       "Select the access log and web application firewall log categories.",
+       "Select **Send to Log Analytics workspace** and choose the workspace we give you.",
+       "Save, then repeat for each Application Gateway in scope."
+      ]
+     ]
+    ],
+    "secops": [
+     [
+      "ol",
+      [
+       "Create a storage account for these logs, or agree an existing one with us.",
+       "Open the Front Door profile and select **Diagnostic settings > Add diagnostic setting**.",
+       "Select the access log and web application firewall log categories, and send them to the storage account.",
+       "Repeat for each Application Gateway in scope.",
+       "Send us the storage account name and the access method we agree."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "ol",
+      [
+       "Create an Event Hub for these logs, or agree an existing one with us.",
+       "Open the Front Door profile and select **Diagnostic settings > Add diagnostic setting**.",
+       "Select the access log and web application firewall log categories, and stream them to the Event Hub.",
+       "Repeat for each Application Gateway in scope.",
+       "Send us the namespace, Event Hub name and a listen-only connection string through the secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "Request a page on the site and send us the time and your public address.",
+   "undo": "Delete the diagnostic setting.",
+   "siem": {
+    "secops": [
+     "Firewall events use `AZURE_WAF`, separate from the access log."
+    ],
+    "splunk": [
+     "Use the Splunk Add-on for Microsoft Cloud Services with an Event Hub input."
+    ],
+    "sentinel": [
+     "Install the Azure Web Application Firewall solution. Filter health probes and static content, or send access logs to a lower-cost tier."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ],
+   "role": "Contributor on the resource, and on the destination",
+   "signin": "Sign in to the Azure portal.",
+   "impact": "None on traffic. Access logs can be large, so agree volume first.",
+   "cred": "Diagnostic setting destination",
+   "perm": {
+    "default": "Listen-only policy on the Event Hub",
+    "secops": "Read access to the storage account",
+    "sentinel": "None. Azure writes directly to the workspace"
+   },
+   "filter": "ResourceProvider == \"MICROSOFT.CDN\" or ResourceProvider == \"MICROSOFT.NETWORK\""
+  },
+  {
+   "id": "medigate",
+   "name": "Claroty xDome for Healthcare (Medigate)",
+   "category": "Operational technology",
+   "match": "claroty|medigate|xdome",
+   "team": "Biomedical or OT security team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "MEDIGATE_IOT",
+    "xsiam": "Custom dataset",
+    "splunk": "claroty:xdome",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Settings > System Settings > My Integrations** and select **Add Integration**.",
+       "Set the integration type to **Syslog** and name it `SIEM-{{siem}}`.",
+       "Set the server to `{{collector}}` and the port to `{{port}}`.",
+       "Set the protocol to TCP, the message format to **CEF** and the standard to **RFC 5424**.",
+       "Under **Export Types**, select alerts, vulnerabilities, device changes and OT activity events.",
+       "Set the time zone to UTC.",
+       "Select **Test Connection**, then **Save**."
+      ]
+     ]
+    ]
+   },
+   "verify": "The connection test shows success.",
+   "undo": "Delete the integration.",
+   "siem": {
+    "secops": [
+     "Confirm this log type, rather than `CLAROTY_XDOME`, matches the product in use."
+    ],
+    "xsiam": [
+     "The Marketplace pack covers Claroty CTD in `claroty_ctd_raw`, not this product. Plan a parsing rule."
+    ],
+    "sentinel": [
+     "The Claroty xDome connector uses an API token instead, and writes to `ClarotyXDomeAlert_CL` and related tables. Choose one method."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "sentinel"
+   ],
+   "role": "Administrator or Security Manager in Claroty xDome",
+   "signin": "Sign in to the Claroty xDome for Healthcare console.",
+   "impact": "None on medical devices. The platform only listens.",
+   "port": 1538,
+   "proto": "TCP",
+   "vp": [
+    "claroty",
+    "xdome",
+    "CEF"
+   ],
+   "filter": "DeviceVendor has \"Claroty\" or DeviceVendor has \"Medigate\""
+  },
+  {
+   "id": "nozomi",
+   "name": "Nozomi Networks Guardian",
+   "category": "Operational technology",
+   "match": "nozomi( networks)?( guardian)?",
+   "team": "OT security team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "NOZOMI_GUARDIAN",
+    "xsiam": "Custom dataset",
+    "splunk": "nozomi:alert",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Administration > Settings > Data Integration** and select **Add**.",
+       "Choose **Common Event Format (CEF)**.",
+       "Set the destination address to `TCP://{{collector}}:{{port}}`.",
+       "Select alerts, health logs and audit logs.",
+       "Save the endpoint and confirm its status is connected.",
+       "If a central management console collects from several sensors, set this up there once instead."
+      ]
+     ]
+    ]
+   },
+   "verify": "The endpoint status shows connected.",
+   "undo": "Delete or disable the endpoint.",
+   "siem": {
+    "xsiam": [
+     "The Marketplace pack collects alerts as incidents. For log search, plan a dataset and parsing rule."
+    ],
+    "sentinel": [
+     "Collect with the **Common Event Format (CEF) via AMA** connector. Use the vendor solution for its rules and parser."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "sentinel"
+   ],
+   "role": "Administrator on Guardian or the central console",
+   "signin": "Sign in to the Guardian web console.",
+   "impact": "None on OT devices. The sensor only listens.",
+   "port": 1539,
+   "proto": "TCP",
+   "vp": [
+    "nozomi",
+    "guardian",
+    "CEF"
+   ],
+   "filter": "DeviceVendor has \"Nozomi\""
+  },
+  {
+   "id": "dragos",
+   "name": "Dragos Platform",
+   "category": "Operational technology",
+   "match": "dragos( platform)?",
+   "team": "OT security team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "DRAGOS",
+    "xsiam": "dragos_platform_raw",
+    "splunk": "dragos:notifications",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Admin > Syslog**, open the **Servers** tab and select **Add Server**.",
+       "Name the server `SIEM-{{siem}}`. Set the server to `{{collector}}` and the port to `{{port}}`.",
+       "Set the protocol to TCP, or TLS if we have agreed certificates.",
+       "Select **RFC 5424 Modern Syslog** and **Use newline delimiter for TCP and TLS streams**.",
+       "Select **Next: Set Template**, choose **CEF**, and use the CEF message template from the Dragos documentation.",
+       "Leave the other settings at their defaults and save."
+      ]
+     ]
+    ]
+   },
+   "verify": "Ask Dragos to send a test notification, or wait for the next one, and send us the time.",
+   "undo": "Delete the syslog server entry.",
+   "siem": {
+    "secops": [
+     "Google lists this log type without a default parser. Plan a custom parser."
+    ],
+    "splunk": [
+     "Install the Dragos add-on if licensed, and confirm its sourcetype."
+    ],
+    "sentinel": [
+     "Dragos also offers a cloud connector that writes to `DragosAlerts_CL`. Choose one method."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Dragos administrator",
+   "signin": "Sign in to the Dragos Platform.",
+   "impact": "None on OT devices. The platform only listens.",
+   "port": 1540,
+   "proto": "TCP",
+   "vp": [
+    "dragos",
+    "platform",
+    "CEF"
+   ],
+   "filter": "DeviceVendor has \"Dragos\""
+  },
+  {
+   "id": "pi",
+   "name": "AVEVA PI Server (OSIsoft)",
+   "category": "Operational technology",
+   "match": "osi ?soft( pi)?( server)?|aveva( ?/ ?osisoft)?( pi server)?|pi server",
+   "team": "Operations technology team",
+   "kind": {
+    "secops": "agent",
+    "xsiam": "agent",
+    "splunk": "agent",
+    "sentinel": "agent"
+   },
+   "label": {
+    "secops": "Custom log type",
+    "xsiam": "Custom dataset",
+    "splunk": "XmlWinEventLog",
+    "sentinel": "Event"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "This server holds plant history and may sit in a restricted network. Agree the change with operations, and follow your OT change rules."
+     ],
+     [
+      "ol",
+      [
+       "Confirm which servers run PI Data Archive, PI Asset Framework and PI Vision.",
+       "In PI System Management Tools, open **Security > Database Security** and record who can read and change data.",
+       "Open the message log viewer and confirm that connection and security messages are recorded.",
+       "Agree with us how to export the PI message log to a file on a schedule, for example with `pigetmsg`. The collector reads that file.",
+       "On each server, make sure Windows audits sign-ins and that the Application log keeps at least a week of events."
+      ]
+     ]
+    ]
+   },
+   "verify": "Connect with a test PI client and find the connection in the PI message log.",
+   "undo": "Stop the scheduled export and remove the agent through your deployment tool.",
+   "siem": {
+    "secops": [
+     "There is no log type for this product in Google’s list. Request a custom one and plan a parser."
+    ],
+    "xsiam": [
+     "No content pack was found. This needs a custom parsing rule and data model rule."
+    ],
+    "splunk": [
+     "Collect the Windows logs and the exported message log. Set a separate sourcetype for the export."
+    ],
+    "sentinel": [
+     "Collect the Windows logs, plus a custom text log for the export."
+    ]
+   },
+   "confirmed": [],
+   "role": "PI administrator and Windows administrator",
+   "signin": "Sign in to the first PI Data Archive server.",
+   "impact": "None expected. Test on a non-production server first.",
+   "os": "win",
+   "path": "Windows Application log, and the exported PI message log"
+  },
+  {
+   "id": "prismacloud",
+   "name": "Palo Alto Prisma Cloud",
+   "category": "Cloud platforms",
+   "match": "(palo alto )?prisma cloud",
+   "team": "Cloud security team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "PAN_PRISMA_CLOUD",
+    "xsiam": "prisma_cloud_raw",
+    "splunk": "pan:prisma:cloud",
+    "sentinel": "PaloAltoPrismaCloudAlertV2_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Create a permission group or choose a built-in role with read-only access to alerts and audit logs.",
+       "Go to **Settings > Access Control > Service Accounts** and add a service account with that role.",
+       "Create an access key for it, set an expiry date, and copy the key ID and secret. The secret is shown once.",
+       "Note your Prisma Cloud API address.",
+       "Send the details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The access key shows as active.",
+   "undo": "Delete the access key and service account.",
+   "siem": {
+    "secops": [
+     "Workload protection events use `PAN_PRISMA_CA`, separate from this log type."
+    ],
+    "xsiam": [
+     "Add the data source or Marketplace pack for this product."
+    ],
+    "splunk": [
+     "Install the vendor or Splunkbase add-on, and confirm the sourcetype it sets."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "System administrator in Prisma Cloud",
+   "signin": "Sign in to the Prisma Cloud console.",
+   "impact": "None. This only creates read access.",
+   "cred": "Access key ID, secret and API address",
+   "perm": {
+    "default": "Read-only access to alerts and audit logs"
+   }
+  },
+  {
+   "id": "wiz",
+   "name": "Wiz",
+   "category": "Cloud platforms",
+   "match": "wiz( cloud security)?",
+   "team": "Cloud security team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "WIZ_IO",
+    "xsiam": "Custom dataset",
+    "splunk": "wiz:issue",
+    "sentinel": "WizIssuesV3_CL"
+   },
+   "steps": {
+    "sentinel": [
+     [
+      "n",
+      "In this method Wiz pushes data to Sentinel, so no Wiz secret is shared."
+     ],
+     [
+      "ol",
+      [
+       "Go to **Settings > Integrations > Add > Microsoft Sentinel** and copy the application ID shown.",
+       "Send it to our engineer, who grants Wiz permission to write to the workspace.",
+       "When we confirm, enter the tenant ID, workspace ID and endpoint ID we give you.",
+       "Select **Deployment completed** and save."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Settings > Access Management > Service Accounts** and add an account named `SIEM-{{siem}}`.",
+       "Give it only read scopes for issues, vulnerabilities and audit logs.",
+       "Set an expiry date, then copy the client ID and secret. The secret is shown once.",
+       "Open your user profile and copy the API endpoint address.",
+       "Send the details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The integration or service account shows as active.",
+   "undo": "Delete the integration or service account.",
+   "siem": {
+    "secops": [
+     "Create the feed or collection job from Google’s guide for this product, and use version 2 for storage feeds."
+    ],
+    "xsiam": [
+     "Add the Wiz integration for issues. For log search, plan a dataset and parsing rule."
+    ],
+    "splunk": [
+     "Install the vendor or Splunkbase add-on, and confirm the sourcetype it sets."
+    ],
+    "sentinel": [
+     "Use **Wiz for Microsoft Sentinel**, where Wiz pushes issues, detections and audit logs. The older function app connector writes to different tables."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "sentinel"
+   ],
+   "role": "Wiz administrator",
+   "signin": "Sign in to the Wiz portal.",
+   "impact": "None. This only creates read access.",
+   "cred": "Client ID, secret, and authentication and API addresses",
+   "perm": {
+    "default": "Read scopes for issues, vulnerabilities and audit logs",
+    "sentinel": "None in Wiz. Wiz receives write access to its own tables"
+   }
+  },
+  {
+   "id": "oci",
+   "name": "Oracle Cloud Infrastructure",
+   "category": "Cloud platforms",
+   "match": "oracle cloud( infra(structure)?)?( \\(oci\\))?|\\boci\\b",
+   "team": "Cloud platform team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "OCI_AUDIT",
+    "xsiam": "oracle_cloud_infrastructure_raw",
+    "splunk": "oci:audit",
+    "sentinel": "OCI_LogsV2_CL"
+   },
+   "steps": {
+    "xsiam": [
+     [
+      "ol",
+      [
+       "Create a user group for the SIEM and a user inside it. Do not use a person’s account.",
+       [
+        "Create a policy at the tenancy level with this statement.",
+        [
+         [
+          "c",
+          "Allow group siem-readers to read audit-events in tenancy"
+         ]
+        ]
+       ],
+       "Open the user, select **API Keys > Add API Key**, and generate a key pair.",
+       "Copy the tenancy OCID, user OCID, fingerprint and region.",
+       "Send these and the private key through the agreed secure channel."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Analytics & AI > Streaming** and create a stream for audit logs.",
+       "Go to **Logging > Service Connectors** and create a connector from **Logging** to **Streaming**. Choose the audit log group, and include child compartments.",
+       "Create a user group for the SIEM and a user inside it.",
+       [
+        "Create a policy with this statement.",
+        [
+         [
+          "c",
+          "Allow group siem-readers to use stream-pull in compartment COMPARTMENT-NAME"
+         ]
+        ]
+       ],
+       "Open the user, select **API Keys > Add API Key**, and generate a key pair.",
+       "Send the stream address and OCID, tenancy and user OCIDs, fingerprint and private key through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "Change a tag on a test resource and find the event under **Identity & Security > Audit**.",
+   "undo": "Delete the API key, user, policy and service connector.",
+   "siem": {
+    "secops": [
+     "Google lists both `OCI_AUDIT` and `ORACLE_CLOUD_AUDIT`. Match the one in the guide you follow."
+    ],
+    "xsiam": [
+     "Add the Oracle Cloud Infrastructure event collector."
+    ],
+    "splunk": [
+     "Use the Oracle Cloud add-on for Streaming, or an HEC function. Confirm the sourcetype."
+    ],
+    "sentinel": [
+     "Use the connector labelled **via Codeless Connector Framework**. The older one is deprecated."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Tenancy administrator",
+   "signin": "Sign in to the Oracle Cloud console and select the home region.",
+   "impact": "None on workloads. Streaming adds a small cost.",
+   "cred": "Tenancy and user OCIDs, fingerprint and private key",
+   "perm": {
+    "default": "`use stream-pull` on one compartment",
+    "xsiam": "`read audit-events` in the tenancy"
+   }
+  },
+  {
+   "id": "abnormal",
+   "name": "Abnormal Security",
+   "category": "Email and collaboration",
+   "match": "abnormal( security)?",
+   "team": "Messaging team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "ABNORMAL_SECURITY",
+    "xsiam": "abnormal_security_email_protection_raw",
+    "splunk": "abnormal:threats",
+    "sentinel": "ABNORMAL_SECURITY_THREAT_LOG_CL"
+   },
+   "steps": {
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Get the connection details from our engineer. They are created when the Sentinel connector is deployed.",
+       "Go to **Settings > Integrations** and open the Microsoft Sentinel option.",
+       "Enter the details and select threats, cases, audit logs and account takeover cases.",
+       "Save and confirm the integration is active."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Settings > Integrations** and select **Abnormal REST API**.",
+       "Select **Generate Token** and copy it.",
+       "Enter the SIEM’s addresses in the allowed list if the page asks for them. We will send them.",
+       "Send the details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The integration shows as active.",
+   "undo": "Revoke the token or remove the integration.",
+   "siem": {
+    "secops": [
+     "Create the feed or collection job from Google’s guide for this product, and use version 2 for storage feeds."
+    ],
+    "xsiam": [
+     "Add the data source or Marketplace pack for this product."
+    ],
+    "splunk": [
+     "Install the vendor or Splunkbase add-on, and confirm the sourcetype it sets."
+    ],
+    "sentinel": [
+     "Use the push connector. The older function app writes to `ABNORMAL_THREAT_MESSAGES_CL`."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Abnormal administrator",
+   "signin": "Sign in to the Abnormal Security portal.",
+   "impact": "None. This only creates read access.",
+   "cred": "REST API token",
+   "perm": {
+    "default": "Read access through the REST API token",
+    "sentinel": "None in Abnormal. It receives write access to its own tables"
+   }
+  },
+  {
+   "id": "purview",
+   "name": "Microsoft Purview data loss prevention",
+   "category": "Email and collaboration",
+   "match": "(microsoft )?purview( dlp)?",
+   "team": "Compliance team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "OFFICE_365",
+    "xsiam": "msft_o365_dlp_raw",
+    "splunk": "o365:management:activity",
+    "sentinel": "CloudAppEvents"
+   },
+   "steps": {
+    "sentinel": [
+     [
+      "ol",
+      [
+       "In the Purview portal, open **Data loss prevention > Policies** and confirm the policies in scope are on and create alerts.",
+       "In the Defender portal, confirm data loss prevention alerts appear under **Incidents & alerts**.",
+       "Tell us which locations the policies cover, such as email, SharePoint, Teams and devices."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "ol",
+      [
+       "In the Purview portal, open **Data loss prevention > Policies** and confirm the policies in scope are on and create alerts.",
+       "Confirm **Audit** is turned on.",
+       "In Entra ID, open the application you created for Microsoft 365 logs, or create one for this source.",
+       "Add the application permission `ActivityFeed.ReadDlp` for the Office 365 Management APIs, and grant administrator consent.",
+       "Send us the tenant ID, client ID and secret through the secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "Trigger a test policy with sample data and find the alert.",
+   "undo": "Remove the permission, or delete the application.",
+   "siem": {
+    "secops": [
+     "These events arrive with the Microsoft 365 feed. Include the DLP content type."
+    ],
+    "xsiam": [
+     "Turn on DLP events in the Office 365 data source. Confirm the dataset name."
+    ],
+    "splunk": [
+     "Add the DLP content type to the Microsoft Office 365 add-on input."
+    ],
+    "sentinel": [
+     "Data loss prevention alerts arrive through the Microsoft Defender XDR connector, as alerts and incidents. The Purview Information Protection connector covers labels, not these alerts."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ],
+   "role": "Compliance Administrator, plus Privileged Role Administrator to grant consent",
+   "signin": "Sign in to `https://purview.microsoft.com`.",
+   "impact": "None. This does not change any policy.",
+   "cred": "Tenant ID, client ID and secret",
+   "perm": {
+    "default": "Application permission `ActivityFeed.ReadDlp`",
+    "sentinel": "Connected through the Microsoft Defender XDR connector"
+   },
+   "filter": "ActionType has \"Dlp\""
+  },
+  {
+   "id": "postgres",
+   "name": "PostgreSQL",
+   "category": "Web and database servers",
+   "match": "postgres(ql)?",
+   "team": "Database team",
+   "kind": {
+    "secops": "agent",
+    "xsiam": "agent",
+    "splunk": "agent",
+    "sentinel": "agent"
+   },
+   "label": {
+    "secops": "POSTGRESQL",
+    "xsiam": "Custom dataset",
+    "splunk": "postgresql:audit",
+    "sentinel": "PostgreSQL_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "Agree the scope with us first, because logging every statement can slow a busy database and record personal data."
+     ],
+     [
+      "ol",
+      [
+       "Record the current value of each setting below.",
+       [
+        "As a superuser, run these statements.",
+        [
+         [
+          "c",
+          "ALTER SYSTEM SET logging_collector = 'on';\nALTER SYSTEM SET log_connections = 'on';\nALTER SYSTEM SET log_disconnections = 'on';\nALTER SYSTEM SET log_line_prefix = '%m [%p] %u@%d %h ';\nALTER SYSTEM SET log_timezone = 'UTC';\nALTER SYSTEM SET log_statement = 'ddl';"
+         ]
+        ]
+       ],
+       "If the `pgaudit` extension is approved, add it for role and permission changes. We will send the settings.",
+       "Restart PostgreSQL in the change window. `logging_collector` needs a restart.",
+       "Give the collection agent’s user read access to the log folder."
+      ]
+     ]
+    ]
+   },
+   "verify": "Attempt a sign-in with a wrong password and find it in the PostgreSQL log.",
+   "undo": "Restore the recorded settings and restart PostgreSQL.",
+   "siem": {
+    "xsiam": [
+     "No content pack was found for PostgreSQL. Plan a parsing rule."
+    ],
+    "sentinel": [
+     "The packaged connector is deprecated. Use a custom text log rule with the PostgreSQL solution’s parser."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "sentinel"
+   ],
+   "role": "Database superuser and Linux administrator",
+   "signin": "Sign in to the first database server.",
+   "impact": "**The database restarts once.** Plan a maintenance window.",
+   "os": "linux",
+   "path": "PostgreSQL log folder, for example `/var/log/postgresql/*.log`"
+  },
+  {
+   "id": "azuresql",
+   "name": "Azure SQL and Cosmos DB",
+   "category": "Web and database servers",
+   "match": "azure sql( & cosmos db)?( audit)?|cosmos ?db",
+   "team": "Database team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "AZURE_SQL",
+    "xsiam": "msft_azure_raw",
+    "splunk": "mscs:azure:eventhub",
+    "sentinel": "AzureDiagnostics"
+   },
+   "steps": {
+    "sentinel": [
+     [
+      "ol",
+      [
+       "Open the Azure SQL server and select **Auditing**. Turn on auditing and send it to the Log Analytics workspace we give you.",
+       "Open the Cosmos DB account and select **Diagnostic settings > Add diagnostic setting**.",
+       "Select the control plane and data plane request categories, and send them to the same workspace. Agree volume first.",
+       "Save, then repeat for each server and account in scope."
+      ]
+     ]
+    ],
+    "default": [
+     [
+      "ol",
+      [
+       "Create an Event Hub or storage account for these logs, or agree an existing one with us.",
+       "Open the Azure SQL server and select **Auditing**. Turn on auditing and send it to that destination.",
+       "Open the Cosmos DB account, select **Diagnostic settings**, and send the control plane and data plane request categories to the same destination.",
+       "Repeat for each server and account in scope.",
+       "Send us the destination details through the secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "Attempt a failed sign-in to a test database and send us the time.",
+   "undo": "Turn off auditing to this destination and delete the diagnostic setting.",
+   "siem": {
+    "secops": [
+     "Cosmos DB uses its own log type, `AZURE_COSMOS_DB`."
+    ],
+    "xsiam": [
+     "These events arrive with other Azure logs. Plan data model rules for database fields."
+    ],
+    "splunk": [
+     "Use the Splunk Add-on for Microsoft Cloud Services with an Event Hub input."
+    ],
+    "sentinel": [
+     "Install the Azure SQL Database solution for its rules."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam"
+   ],
+   "role": "SQL Security Manager, and Contributor on the Cosmos DB account",
+   "signin": "Sign in to the Azure portal.",
+   "impact": "None expected. Data plane logs can be large.",
+   "cred": "Diagnostic setting destination",
+   "perm": {
+    "default": "Listen-only policy on the Event Hub, or read access to the storage account",
+    "sentinel": "None. Azure writes directly to the workspace"
+   },
+   "filter": "Category in (\"SQLSecurityAuditEvents\", \"ControlPlaneRequests\", \"DataPlaneRequests\")"
+  },
+  {
+   "id": "epic",
+   "name": "Epic electronic health record",
+   "category": "Business applications",
+   "match": "\\bepic\\b( systems)?( ehr)?",
+   "team": "Clinical applications team",
+   "kind": {
+    "secops": "syslog",
+    "xsiam": "syslog",
+    "splunk": "syslog",
+    "sentinel": "syslog"
+   },
+   "label": {
+    "secops": "EPIC",
+    "xsiam": "Custom dataset",
+    "splunk": "epic:audit",
+    "sentinel": "CommonSecurityLog"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "Audit events can contain patient information. Confirm that the privacy team approves the fields sent, and that a business associate agreement covers the SIEM."
+     ],
+     [
+      "ol",
+      [
+       "Open **Start > Epic > Interconnect**, choose your instance, and open the **Configuration editor**.",
+       "Open the **Business services** form. On the **Service category** tab, select **SendSIEMSyslogAudit** and save.",
+       "Go to **Epic system definitions > Security > Auditing options > SIEM syslog settings**.",
+       "Set the server to `{{collector}}` and the port to `{{port}}`.",
+       "Set the SIEM format to **CEF** and the syslog ending character to new line.",
+       "From the same menu, select **SIEM syslog**, then **Enabled**.",
+       "Agree with us which audit events to send. Start with sign-ins, break-the-glass access, record access and exports."
+      ]
+     ]
+    ]
+   },
+   "verify": "Open a test patient record and send us the time and your user ID.",
+   "undo": "Set **SIEM syslog** to disabled.",
+   "siem": {
+    "xsiam": [
+     "No content pack was found. Plan a parsing rule and data model rule."
+    ],
+    "splunk": [
+     "Confirm the sourcetype. Epic events may need a custom one."
+    ],
+    "sentinel": [
+     "Collect with the **Common Event Format (CEF) via AMA** connector. Use the vendor solution for its rules and parser."
+    ]
+   },
+   "confirmed": [
+    "secops"
+   ],
+   "role": "Epic system administrator, with your Epic technical contact",
+   "signin": "Sign in to the Epic administration environment.",
+   "impact": "None expected. Test in a non-production environment first.",
+   "port": 1541,
+   "proto": "UDP",
+   "vp": [
+    "epic",
+    "ehr",
+    "CEF"
+   ],
+   "once": true,
+   "filter": "DeviceVendor has \"Epic\""
+  },
+  {
+   "id": "sap",
+   "name": "SAP S/4HANA",
+   "category": "Business applications",
+   "match": "\\bsap\\b( s/4 ?hana)?|s/4 ?hana",
+   "team": "SAP Basis team",
+   "kind": {
+    "secops": "agent",
+    "xsiam": "agent",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "SAP_SECURITY_AUDIT",
+    "xsiam": "Custom dataset",
+    "splunk": "sap:security_audit",
+    "sentinel": "SAP solution tables"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Run transaction `RSAU_CONFIG`.",
+       "Under the general parameters, confirm that **Static security audit active** is selected. If it is not, switch to change mode, select it and save.",
+       "Right-click **Static Configuration** and create a profile. Agree the filters with us. Start with sign-ins, user and role changes, and critical events for all users and clients.",
+       "Activate the profile, and apply it to the dynamic configuration if you cannot restart the system.",
+       "Run `RSAU_READ_LOG` and confirm that new events appear.",
+       "Create a technical user for the SIEM with only the read role we send you, if the chosen method connects to SAP.",
+       "Send us the system ID, client, host names and the audit file location."
+      ]
+     ]
+    ]
+   },
+   "verify": "Fail a sign-in with a test user and find it in `RSAU_READ_LOG`.",
+   "undo": "Deactivate the profile and delete the technical user.",
+   "siem": {
+    "secops": [
+     "Google lists several SAP log types. Match it to the export, such as `SAP_SM20` or `SAP_HANA_AUDIT`."
+    ],
+    "xsiam": [
+     "No content pack was found for the audit log. Plan a parsing rule."
+    ],
+    "splunk": [
+     "Agree the export tool first. PowerConnect is a separate licensed product."
+    ],
+    "sentinel": [
+     "Use the Microsoft Sentinel solution for SAP applications. It has its own deployment steps and may have its own cost."
+    ]
+   },
+   "confirmed": [
+    "secops"
+   ],
+   "role": "SAP Basis administrator",
+   "signin": "Sign in to SAP GUI in the client that manages auditing.",
+   "impact": "Low. Too many filters can add load and storage.",
+   "os": "linux",
+   "path": "SAP security audit files, in the folder set for the audit log",
+   "cred": "Technical user, system ID and client",
+   "perm": {
+    "default": "Read-only role for the security audit log"
+   }
+  },
+  {
+   "id": "manhattan",
+   "name": "Manhattan warehouse management",
+   "category": "Business applications",
+   "match": "manhattan( associates)?( wms)?|\\bwms\\b",
+   "team": "Warehouse systems team",
+   "kind": {
+    "secops": "agent",
+    "xsiam": "agent",
+    "splunk": "agent",
+    "sentinel": "agent"
+   },
+   "label": {
+    "secops": "Custom log type",
+    "xsiam": "Custom dataset",
+    "splunk": "Custom sourcetype",
+    "sentinel": "Custom table"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "This is a business application with no standard security log format. Manhattan or your integrator may need to help."
+     ],
+     [
+      "ol",
+      [
+       "Confirm the version, and whether it is hosted by you or by the vendor. If the vendor hosts it, ask how customers can receive audit logs.",
+       "Ask the application owner to turn on audit records for sign-ins, permission changes, inventory adjustments, and orders changed after release.",
+       "Write those records to a dedicated file, one event on each line, with a UTC time, user, action and source address.",
+       "Give the collection agent’s user read access to the file, and rotate the file daily.",
+       "Send us at least 20 sample lines with personal data removed."
+      ]
+     ]
+    ]
+   },
+   "verify": "Make a test inventory adjustment and find it in the audit file.",
+   "undo": "Turn off the audit file and remove the agent’s access.",
+   "siem": {
+    "secops": [
+     "There is no log type for this product. Request a custom one and plan a parser."
+    ],
+    "xsiam": [
+     "Plan a custom parsing rule and data model rule."
+    ],
+    "splunk": [
+     "Set a dedicated sourcetype, line breaking and CIM mapping. Count this against the custom work in the SOW."
+    ],
+    "sentinel": [
+     "Create a custom table and a text log rule."
+    ]
+   },
+   "confirmed": [],
+   "role": "Application administrator",
+   "signin": "Sign in to the application’s administration console.",
+   "impact": "Test in a non-production environment first.",
+   "os": "linux",
+   "path": "Application audit file, agreed with the client"
+  },
+  {
+   "id": "shopify",
+   "name": "Shopify Plus",
+   "category": "Business applications",
+   "match": "shopify( plus)?",
+   "team": "Digital commerce team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "Custom log type",
+    "xsiam": "Custom dataset",
+    "splunk": "Custom sourcetype",
+    "sentinel": "Custom table"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Confirm the store is on the Plus plan. The audit events API needs it.",
+       "Go to **Settings > Apps and sales channels > Develop apps** and create an app named `SIEM-{{siem}}`.",
+       "Give it only the audit events read scope, `read_audit_events`.",
+       "Install the app and copy the Admin API access token. It is shown once.",
+       "Repeat for each store in scope.",
+       "Send the details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "Change a harmless store setting and find it in the store activity log.",
+   "undo": "Uninstall the app, which revokes the token.",
+   "siem": {
+    "secops": [
+     "There is no log type for this product. Request a custom one and plan a parser."
+    ],
+    "xsiam": [
+     "Plan a custom collector, parsing rule and data model rule."
+    ],
+    "splunk": [
+     "Plan a scripted or modular input."
+    ],
+    "sentinel": [
+     "No packaged solution was found. Build a Codeless Connector or use the Logs Ingestion API."
+    ]
+   },
+   "confirmed": [],
+   "role": "Store owner, or staff with app development permission",
+   "signin": "Sign in to the Shopify admin.",
+   "impact": "None. This only creates read access.",
+   "cred": "Store address and Admin API token",
+   "perm": {
+    "default": "`read_audit_events` scope only"
+   }
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "category": "Business applications",
+   "match": "stripe( payment( gateway)?)?( events)?",
+   "team": "Payments team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "Custom log type",
+    "xsiam": "Custom dataset",
+    "splunk": "Custom sourcetype",
+    "sentinel": "Custom table"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "Never send card numbers or full payment records to the SIEM. Agree the event types with the payments and compliance teams first."
+     ],
+     [
+      "ol",
+      [
+       "Go to **Developers > Webhooks** and add an endpoint. Use the address we give you.",
+       "Select only security-related events, such as account updates, payout destination changes, disputes and early fraud warnings.",
+       "Copy the signing secret, so we can check that events really come from Stripe.",
+       "Send it through the agreed secure channel.",
+       "Tell us how staff sign-in and API key changes are reviewed today, because webhooks do not cover them all."
+      ]
+     ]
+    ]
+   },
+   "verify": "Send a test event from the webhook page and confirm it shows as delivered.",
+   "undo": "Delete the webhook endpoint.",
+   "siem": {
+    "secops": [
+     "There is no log type for this product. Use a webhook feed with a custom log type."
+    ],
+    "xsiam": [
+     "Receive with an HTTP collector and plan a parsing rule."
+    ],
+    "splunk": [
+     "Receive with HEC through a small relay that checks the signature."
+    ],
+    "sentinel": [
+     "No packaged solution was found. Use a small relay that checks the signature, then the Logs Ingestion API."
+    ]
+   },
+   "confirmed": [],
+   "role": "Administrator or Developer in Stripe",
+   "signin": "Sign in to the Stripe dashboard.",
+   "impact": "None on payments.",
+   "cred": "Webhook signing secret",
+   "perm": {
+    "default": "None. Stripe pushes only the events selected"
+   }
+  },
+  {
+   "id": "workday",
+   "name": "Workday",
+   "category": "Business applications",
+   "match": "workday( enterprise)?( audit)?",
+   "team": "HR systems team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "WORKDAY_USER_ACTIVITY",
+    "xsiam": "workday_activity_raw",
+    "splunk": "workday:user_activity",
+    "sentinel": "Workday_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Run **Edit Tenant Setup - Security** and confirm that **OAuth 2.0 Clients Enabled** is selected.",
+       "Run **Edit Tenant Setup - System** and select **Enable User Activity Logging**.",
+       "Create an integration system user for the SIEM, in its own security group. Give the group only the System Auditing domain, with read access.",
+       "Run **Register API Client** and set the scope to **System**.",
+       "Copy the client ID, client secret, and the token, authorization and activity logging addresses. The secret is shown once.",
+       "Send the details through the agreed secure channel.",
+       "Stay available to approve the connection when our engineer connects it."
+      ]
+     ]
+    ]
+   },
+   "verify": "Run the **View User Activity** report and confirm that recent entries appear.",
+   "undo": "Disable the API client and the integration system user.",
+   "siem": {
+    "secops": [
+     "Sign-on and audit data can use `WORKDAY_AUDIT`. Match the label to the export."
+    ],
+    "xsiam": [
+     "Sign-on events use a second collector and land in `workday_signon_raw`."
+    ],
+    "splunk": [
+     "Install the vendor or Splunkbase add-on, and confirm the sourcetype it sets."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Workday security administrator",
+   "signin": "Sign in to the Workday tenant.",
+   "impact": "None. This does not give access to HR records.",
+   "cred": "Client ID, secret and three service addresses",
+   "perm": {
+    "default": "System scope, authorized by a user with System Auditing access"
+   }
+  },
+  {
+   "id": "qualys",
+   "name": "Qualys Vulnerability Management",
+   "category": "Security tools",
+   "match": "qualys( (vmdr|vm|pci( asv)?))?",
+   "team": "Vulnerability management team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "QUALYS_VM",
+    "xsiam": "qualys_qualys_raw",
+    "splunk": "qualys:hostDetection",
+    "sentinel": "QualysHostDetectionV3_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Go to **Users > New > User** and create a dedicated account for the SIEM. Do not use a person’s account.",
+       "Give it the **Reader** role and turn on API access. The Auditor role cannot use the API.",
+       "Limit it to the asset groups in scope.",
+       "Open **Help > About** and note your Qualys API address.",
+       "Sign in once as the new user to set the password, then send the details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The user shows as active with API access.",
+   "undo": "Deactivate the user.",
+   "siem": {
+    "secops": [
+     "Create the feed or collection job from Google’s guide for this product, and use version 2 for storage feeds."
+    ],
+    "xsiam": [
+     "Add the data source or Marketplace pack for this product."
+    ],
+    "splunk": [
+     "Install the vendor or Splunkbase add-on, and confirm the sourcetype it sets."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "xsiam",
+    "sentinel"
+   ],
+   "role": "Qualys manager or unit manager",
+   "signin": "Sign in to the Qualys console.",
+   "impact": "None. This only creates read access.",
+   "cred": "User name, password and API address",
+   "perm": {
+    "default": "Reader role with API access"
+   }
+  },
+  {
+   "id": "rapid7",
+   "name": "Rapid7 InsightVM",
+   "category": "Security tools",
+   "match": "rapid ?7( insightvm)?|insightvm|nexpose",
+   "team": "Vulnerability management team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "RAPID7_NEXPOSE",
+    "xsiam": "Custom dataset",
+    "splunk": "rapid7:insightvm:asset:vulnerability_finding",
+    "sentinel": "NexposeInsightVMCloud_vulnerabilities_CL"
+   },
+   "steps": {
+    "default": [
+     [
+      "ol",
+      [
+       "Go to the Insight Platform settings and open **API Keys**.",
+       "Generate an **organization key** for InsightVM and name it `SIEM-{{siem}}`.",
+       "Copy the key. It is shown once.",
+       "Note your platform region, which appears in the address.",
+       "Send the details through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The key shows in the API key list.",
+   "undo": "Delete the API key.",
+   "siem": {
+    "secops": [
+     "Confirm whether the export matches `RAPID7_NEXPOSE` or `RAPID7_INSIGHT`."
+    ],
+    "xsiam": [
+     "The Marketplace pack runs queries and scans, and does not collect findings as logs. Plan a collector if searchable findings are required."
+    ],
+    "splunk": [
+     "Install the vendor or Splunkbase add-on, and confirm the sourcetype it sets."
+    ],
+    "sentinel": [
+     "Install the solution from Content hub and open the connector labelled **via Codeless Connector Framework**. Avoid versions marked deprecated."
+    ]
+   },
+   "confirmed": [
+    "secops",
+    "sentinel"
+   ],
+   "role": "Platform administrator",
+   "signin": "Sign in to the Rapid7 Insight Platform.",
+   "impact": "None. This only creates read access.",
+   "cred": "Organization API key and region",
+   "perm": {
+    "default": "Organization key for InsightVM"
+   }
+  },
+  {
+   "id": "tenablesc",
+   "name": "Tenable Security Center",
+   "category": "Security tools",
+   "match": "tenable( |\\.)?(security center|sc\\b)|tenable\\.sc",
+   "team": "Vulnerability management team",
+   "kind": {
+    "secops": "api",
+    "xsiam": "api",
+    "splunk": "api",
+    "sentinel": "api"
+   },
+   "label": {
+    "secops": "TENABLE_SC",
+    "xsiam": "Custom dataset",
+    "splunk": "tenable:sc:vuln",
+    "sentinel": "Custom table"
+   },
+   "steps": {
+    "default": [
+     [
+      "n",
+      "Security Center runs on your network. Confirm how the SIEM will reach it before you start, because a cloud service cannot connect to an internal address."
+     ],
+     [
+      "ol",
+      [
+       "Turn on API keys under **System > Configuration > Security**, if they are not already on.",
+       "Create a dedicated user in the organization that holds the scan data. Give it a role that can view vulnerability data only.",
+       "Open the user, select **Generate API Key**, and copy both keys. They are shown once.",
+       "Tell us the server address, and allow the collector to reach it on TCP 443.",
+       "Send the keys through the agreed secure channel."
+      ]
+     ]
+    ]
+   },
+   "verify": "The user shows an API key in the user list.",
+   "undo": "Delete the user, which revokes its keys.",
+   "siem": {
+    "secops": [
+     "Export through a job or collector on the client network."
+    ],
+    "xsiam": [
+     "The Marketplace pack supports queries and alerts. For searchable findings, plan an export and dataset."
+    ],
+    "splunk": [
+     "Install the Tenable add-on on a host that can reach the server, and use its Security Center input."
+    ],
+    "sentinel": [
+     "The packaged Tenable connectors cover the cloud service. Plan an export for Security Center."
+    ]
+   },
+   "confirmed": [
+    "secops"
+   ],
+   "role": "Security Center administrator, and a Security Manager in the organization",
+   "signin": "Sign in to Tenable Security Center.",
+   "impact": "None. This only creates read access.",
+   "cred": "Server address, access key and secret key",
+   "perm": {
+    "default": "Role that can view vulnerability data only"
+   },
+   "onsite": true
   }
  ]
 }
