@@ -1,0 +1,14 @@
+SIEM Onboarding Kit
+
+Copyright (c) 2026 Cyber Warrior Studios LLC. All rights reserved.
+
+This software and its documents are proprietary. To the extent permitted by
+law, no one may use, copy, modify, distribute, sell or create derivative works
+from them without a signed license agreement with Cyber Warrior Studios LLC.
+This notice does not limit rights granted by GitHub's Terms of Service.
+
+Documents created with the kit for a client may be used by that client under
+its agreement with the company that prepared them.
+
+Third-party components, names and logos belong to their owners and remain
+under their own terms. See the license files in lib/ and fonts/.

@@ -200,4 +200,8 @@ To run it on your own computer, start `python3 -m http.server` in this folder an
 
 ## License
 
-No license is included. Until the owner adds one, others may view this code but have no permission to reuse it. The bundled libraries (docx, JSZip) and fonts (Inter, Spectral) carry their own licenses in `lib/` and `fonts/`.
+Copyright © 2026 Cyber Warrior Studios LLC. All rights reserved.
+
+This is proprietary software, not open source. Using, copying, changing or selling it requires a signed license agreement with Cyber Warrior Studios LLC. The full terms are in `LICENSE.txt`.
+
+The bundled libraries (docx, JSZip) and fonts (Inter, Spectral) carry their own licenses in `lib/` and `fonts/`. SIEM names and logos belong to their vendors.
