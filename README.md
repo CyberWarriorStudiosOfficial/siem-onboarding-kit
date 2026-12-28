@@ -58,6 +58,17 @@ Each save is one commit. Only changed documents are uploaded, and renamed or rem
 
 The page refuses to save if the repository is public or publishes a website. If someone else has saved the same project, it asks whether to open their version or replace it.
 
+## Answer the SOW findings
+
+The **SOW findings** section lists every problem found in the SOW. Set a status, write the agreed wording, or apply a new value such as a kickoff date. The documents update straight away.
+
+- Dates, integrations, retention, disk size and the parser error period can be changed in the finding itself.
+- Host counts, owners and volumes are changed in the log source table, which clears the finding.
+- **Agreed** answers go into the **Agreed SOW changes** document. **Not needed** closes the finding without a change.
+- Setting a finding back to **Open** restores the value from the SOW.
+
+Answers are saved with the client folder. They do not edit the original SOW file.
+
 ## Try the demo
 
 Import `sample/demo-sow.docx`. The client is invented, and the SOW contains deliberate mistakes for the review to find.

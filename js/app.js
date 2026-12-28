@@ -19,7 +19,7 @@ const opts=c=>{const g={};for(const k in M)(g[M[k].cat]??=[]).push(k);return Obj
 function rows(){$('rows').innerHTML=S.rows.map(r=>`<tr data-r="${r.id}">`+[['Source','name','text'],['Instruction set'],['Hosts','count','number'],['GB/day','gb','number'],['Client owner','owner','text'],['Site','site','text']].map(([l,k,t])=>`<td data-l="${l}"${t=='number'?' class="n"':''}>`+(k?`<input id="${r.id}-${k}" data-k="${k}" type="${t}" min="0" step="any" aria-label="${l}" value="${E(r[k])}">`:`<select id="${r.id}-mod" data-k="mod" aria-label="${l}"><option value="">None available</option>${opts(r.mod)}</select>`)+'</td>').join('')+`<td class="how" data-l="Collected by">${how(r)}</td><td class="x" data-l=""><button data-x aria-label="Remove ${E(r.name)}" title="Remove">✕</button></td></tr>`).join('')}
 const F=['vendor','deploy','client','project','tenant','region','collector','reviewer','sowN','sowG'];
 function form(){const v=V[S.vendor];if(!v.deploy[S.deploy])S.deploy=S.sow?.vm?.n>1?v.many:v.one;$('f-deploy').innerHTML=Object.entries(v.deploy).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');F.forEach(k=>$('f-'+k).value=S[k]);$('l-tenant').textContent=v.tenant;$('l-region').textContent=v.region}
-const all=()=>{form();rows();docs()};
+const all=()=>{form();rows();finds();docs()};
 /* ---------- import ---------- */
 const libs={},load=u=>libs[u]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];no(Error('A required library did not load. Check the connection and try again.'))};document.head.append(s)});
 // Small readers for CSV and .xlsx, so no spreadsheet library is needed.
@@ -34,16 +34,27 @@ async function imp(data,file){const m=$('imp-msg');m.textContent='Reading the li
  if(ix.name==null){if(ix.type==null)throw Error('No source column found.');ix.name=ix.type}
  const get=(r,k)=>ix[k]==null?'':String(r[ix[k]]??'').trim(),num=s=>{const q=parseFloat(s.replace(/,/g,''));return isNaN(q)?'':q},t=Date.now().toString(36);
  const out=a.slice(hi+1).filter(r=>get(r,'name')).map((r,i)=>({id:'i'+t+i,name:get(r,'name'),mod:match(get(r,'type'))||match(get(r,'name')),count:num(get(r,'count')),owner:get(r,'owner'),gb:num(get(r,'gb')),site:get(r,'site'),ver:get(r,'ver')}));
- if(!out.length)throw Error('No rows found under the header.');push();S.rows=out;rows();docs();const z=out.filter(r=>!r.mod).length;m.textContent=`Imported ${plural(out.length,'source')}. ${z?z+(z==1?' needs':' need')+' an engineer to choose or write instructions.':'All matched an instruction set. Check the matches.'}`}catch(e){m.textContent=e.message}}
+ if(!out.length)throw Error('No rows found under the header.');push();S.rows=out;rows();finds();docs();const z=out.filter(r=>!r.mod).length;m.textContent=`Imported ${plural(out.length,'source')}. ${z?z+(z==1?' needs':' need')+' an engineer to choose or write instructions.':'All matched an instruction set. Check the matches.'}`}catch(e){m.textContent=e.message}}
+/* ---------- SOW findings ---------- */
+function finds(){const L=S.sow?findings():[];$('find').hidden=!L.length;const n=L.filter(isOpen).length;$('find-n').textContent=n?`${n} of ${L.length} still open.`:'All findings are answered.';
+ $('find-list').innerHTML=L.map(x=>{const[p,w,t,todo,id]=x,a=ans(id)||{},f=FIX[id],q=S.sow;let v='';try{v=f?f.get(q):''}catch(e){}const live=f&&q&&(id!='vm'||q.vm);
+ return`<article data-f="${E(id)}"${isOpen(x)?'':' class="done"'}><div><h3><span class="${p=='Must fix'?'must':''}">${p}</span> ${E(w)}</h3><p>${E(t)}</p><p class="mut">${E(todo)}</p>${a.change?`<p class="chg">Applied: ${E(a.change)}</p>`:''}</div>
+ <div class="ctl">${live?`<label>${f.label}<span class="row"><input id="fx-${E(id)}" type="${f.type}" value="${E(v)}"${f.type=='number'?' min="1"':''}><button data-apply>Apply</button></span></label>`:''}<label>Status<select id="fs-${E(id)}" data-st>${['Open',...DONE].map(o=>`<option${o==(a.status||'Open')?' selected':''}>${o}</option>`).join('')}</select></label><label>Answer or agreed wording<textarea id="fn-${E(id)}" data-note rows="2" placeholder="${E(todo)}">${E(a.note)}</textarea></label></div></article>`}).join('')}
+const answer=(id)=>{S.ans??={};const x=findings().find(x=>x[4]==id);return S.ans[id]??={status:'Open',note:'',f:x?x.slice(0,4):['Confirm','','','']}};
+const fid=e=>e.target.closest('[data-f]')?.dataset.f;
+$('find-list').addEventListener('input',e=>{if(e.target.dataset.note===undefined)return;answer(fid(e)).note=e.target.value.trim();docs()});
+$('find-list').addEventListener('change',e=>{if(e.target.dataset.st===undefined)return;const id=fid(e),a=answer(id);a.status=e.target.value;if(a.status=='Open'&&a.was){Object.assign(S.sow,JSON.parse(a.was));delete a.was;delete a.change}finds();docs();$('fs-'+id)?.focus()});
+$('find-list').addEventListener('click',e=>{if(!e.target.closest('[data-apply]'))return;const id=fid(e),f=FIX[id],a=answer(id),was=a.was||JSON.stringify(Object.fromEntries(f.keep.map(k=>[k,S.sow[k]??null]))),now=JSON.stringify(S.sow);
+ Object.assign(S.sow,JSON.parse(was));const t=f.set(S.sow,$('fx-'+id).value.trim());if(!t){S.sow=JSON.parse(now);$('find-n').textContent='Enter a valid value first.';return}a.was=was;a.change=t;a.status='Agreed';finds();docs();$('fs-'+id)?.focus()});
 /* ---------- events ---------- */
-F.forEach(k=>$('f-'+k).addEventListener('input',e=>{const o=S.vendor;S[k]=e.target.type=='number'?(e.target.value===''?'':+e.target.value):e.target.value;if(k=='vendor'){const a=V[o].defs,b=V[S.vendor].defs;for(const q in a)if(S[q]==a[q])S[q]=b[q];S.deploy='';all()}else docs()}));
+F.forEach(k=>$('f-'+k).addEventListener('input',e=>{const o=S.vendor;S[k]=e.target.type=='number'?(e.target.value===''?'':+e.target.value):e.target.value;if(k=='vendor'){const a=V[o].defs,b=V[S.vendor].defs;for(const q in a)if(S[q]==a[q])S[q]=b[q];S.deploy='';all()}else{if(k=='sowN'||k=='sowG')finds();docs()}}));
 $('b-clear').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=sample();sowFile=null;undo=[];GH.reset();all();say('Saved entries were removed from this browser.')};
 $('rows').addEventListener('focusin',e=>{if(e.target.dataset.k)e.target._b=JSON.stringify(S.rows)});
 $('rows').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const tr=e.target.closest('tr'),r=S.rows.find(r=>r.id==tr.dataset.r);if(e.target._b){undo.push(e.target._b);e.target._b=null;$('b-undo').disabled=false}
- r[k]=e.target.type=='number'?(e.target.value===''?'':+e.target.value):e.target.value;tr.querySelector('.how').textContent=how(r);docs()});
-$('rows').addEventListener('click',e=>{if(!e.target.closest('[data-x]'))return;push();const id=e.target.closest('tr').dataset.r;S.rows=S.rows.filter(r=>r.id!=id);rows();docs()});
-$('b-add').onclick=()=>{push();const id='a'+Date.now().toString(36);S.rows.push({id,name:'',mod:'',count:'',owner:'',gb:'',site:'',ver:''});rows();docs();$(id+'-name').focus()};
-$('b-undo').onclick=()=>{if(!undo.length)return;S.rows=JSON.parse(undo.pop());$('b-undo').disabled=!undo.length;rows();docs()};
+ r[k]=e.target.type=='number'?(e.target.value===''?'':+e.target.value):e.target.value;tr.querySelector('.how').textContent=how(r);finds();docs()});
+$('rows').addEventListener('click',e=>{if(!e.target.closest('[data-x]'))return;push();const id=e.target.closest('tr').dataset.r;S.rows=S.rows.filter(r=>r.id!=id);rows();finds();docs()});
+$('b-add').onclick=()=>{push();const id='a'+Date.now().toString(36);S.rows.push({id,name:'',mod:'',count:'',owner:'',gb:'',site:'',ver:''});rows();finds();docs();$(id+'-name').focus()};
+$('b-undo').onclick=()=>{if(!undo.length)return;S.rows=JSON.parse(undo.pop());$('b-undo').disabled=!undo.length;rows();finds();docs()};
 $('b-sow').onclick=()=>$('sow-file').click();
 $('b-reset').onclick=()=>{keep=JSON.stringify(S);S=sample();sowFile=null;GH.reset();undo=[];$('b-undo').disabled=true;cur='review';all();back('Demo SOW loaded.')};
 let keep=null,sowFile=null;const back=t=>{const m=$('sow-msg');m.textContent=t+' ';const b=document.createElement('button');b.textContent='Go back';b.onclick=()=>{S=JSON.parse(keep);sowFile=null;GH.reset();all();m.textContent=''};m.append(b)};
