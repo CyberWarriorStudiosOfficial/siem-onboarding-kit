@@ -86,6 +86,8 @@ Import `sample/demo-sow.docx`. The client is invented, and the SOW contains deli
 
 Each log source also has `role` (access needed), `signin` (the first step) and `impact` (effect on service). The kit joins these with `steps` into one numbered set of client instructions.
 
+Under a step you can add tables and code by writing it as `["step text", [blocks]]`. `[[access|Access and credentials request]]` makes a link to another document on the page.
+
 To add a log source, copy an entry in `data/sources.json` and change it. `default` applies to every SIEM, and an entry named `secops`, `xsiam`, `splunk` or `sentinel` replaces it for that one. `{{collector}}`, `{{port}}` and `{{siem}}` are filled in for you.
 
 `confirmed` lists the SIEMs where the label was found in content the vendor publishes. The connector guide tells the engineer to check the others.

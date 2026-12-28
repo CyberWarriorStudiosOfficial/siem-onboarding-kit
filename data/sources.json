@@ -168,7 +168,32 @@
        "Create an integration user with a profile limited to API access.",
        "Create a permission set with **API Enabled** and **View Event Log Files**, and assign it to that user.",
        "In Setup, create an external client app for this integration with OAuth enabled.",
-       "Enable the OAuth settings our engineer lists for the XSIAM data source.",
+       [
+        "On the app, enable OAuth and select only the scopes below.",
+        [
+         [
+          "t",
+          [
+           "OAuth scope",
+           "Needed"
+          ],
+          [
+           [
+            "Manage user data via APIs (api)",
+            "Yes"
+           ],
+           [
+            "Perform requests at any time (refresh_token, offline_access)",
+            "Yes"
+           ],
+           [
+            "Full access (full)",
+            "No. Leave this off."
+           ]
+          ]
+         ]
+        ]
+       ],
        "Send the client ID, user name and login URL through the agreed secure channel."
       ]
      ]
@@ -194,7 +219,32 @@
        "Create an integration user with a profile limited to API access.",
        "Create a permission set with **API Enabled** and **View Event Log Files**, and assign it to that user.",
        "In Setup, create an external client app for this integration with OAuth enabled.",
-       "Enable the OAuth settings our engineer lists for the Splunk add-on.",
+       [
+        "On the app, enable OAuth and select only the scopes below.",
+        [
+         [
+          "t",
+          [
+           "OAuth scope",
+           "Needed"
+          ],
+          [
+           [
+            "Manage user data via APIs (api)",
+            "Yes"
+           ],
+           [
+            "Perform requests at any time (refresh_token, offline_access)",
+            "Yes"
+           ],
+           [
+            "Full access (full)",
+            "No. Leave this off."
+           ]
+          ]
+         ]
+        ]
+       ],
        "Send the client ID, user name and login URL through the agreed secure channel."
       ]
      ]
@@ -207,7 +257,32 @@
        "Create an integration user with a profile limited to API access.",
        "Create a permission set with **API Enabled** and **View Event Log Files**, and assign it to that user.",
        "In Setup, create an external client app for this integration with OAuth enabled.",
-       "Enable the OAuth settings our engineer lists for the Sentinel connector.",
+       [
+        "On the app, enable OAuth and select only the scopes below.",
+        [
+         [
+          "t",
+          [
+           "OAuth scope",
+           "Needed"
+          ],
+          [
+           [
+            "Manage user data via APIs (api)",
+            "Yes"
+           ],
+           [
+            "Perform requests at any time (refresh_token, offline_access)",
+            "Yes"
+           ],
+           [
+            "Full access (full)",
+            "No. Leave this off."
+           ]
+          ]
+         ]
+        ]
+       ],
        "Send the client ID, user name and login URL through the agreed secure channel."
       ]
      ]
@@ -398,9 +473,37 @@
       [
        "Confirm an organization or account trail exists, covers all regions, and records management events. Create one if not.",
        "Confirm the trail delivers to an S3 bucket. Record its name, region and KMS key.",
-       "Create an SQS queue in the same region, with an access policy that lets the bucket publish to it.",
+       [
+        "Create an SQS queue in the same region, with an access policy that lets the bucket send messages to it.",
+        [
+         [
+          "p",
+          "Use this queue access policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"s3.amazonaws.com\"\n      },\n      \"Action\": \"sqs:SendMessage\",\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\",\n      \"Condition\": {\n        \"ArnLike\": {\n          \"aws:SourceArn\": \"arn:aws:s3:::BUCKET_NAME\"\n        },\n        \"StringEquals\": {\n          \"aws:SourceAccount\": \"ACCOUNT_ID\"\n        }\n      }\n    }\n  ]\n}"
+         ]
+        ]
+       ],
        "Add an S3 event notification for object creation that targets the queue, limited to the CloudTrail prefix.",
-       "Create an IAM role with the permissions in the access request. Use the trust principal and external ID that our engineer provides from XSIAM.",
+       [
+        "Create an IAM role with the permissions below. Use the trust principal and external ID that our engineer provides from XSIAM.",
+        [
+         [
+          "p",
+          "Attach this permissions policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": [\n        \"arn:aws:s3:::BUCKET_NAME/*\"\n      ]\n    },\n    {\n      \"Sid\": \"ReadQueue\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\",\n        \"sqs:ChangeMessageVisibility\"\n      ],\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\"\n    },\n    {\n      \"Sid\": \"DecryptLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"arn:aws:kms:REGION:ACCOUNT_ID:key/KEY_ID\"\n    }\n  ]\n}"
+         ],
+         [
+          "p",
+          "Remove the `DecryptLogs` statement if the bucket is not encrypted with your own KMS key."
+         ]
+        ]
+       ],
        "Send the bucket name, region, queue ARN and role details through the agreed secure channel."
       ]
      ]
@@ -411,9 +514,41 @@
       [
        "Confirm an organization or account trail exists, covers all regions, and records management events. Create one if not.",
        "Confirm the trail delivers to an S3 bucket. Record its name, region and KMS key.",
-       "Create an SQS queue in the same region, with an access policy that lets the bucket publish to it.",
+       [
+        "Create an SQS queue in the same region, with an access policy that lets the bucket send messages to it.",
+        [
+         [
+          "p",
+          "Use this queue access policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"s3.amazonaws.com\"\n      },\n      \"Action\": \"sqs:SendMessage\",\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\",\n      \"Condition\": {\n        \"ArnLike\": {\n          \"aws:SourceArn\": \"arn:aws:s3:::BUCKET_NAME\"\n        },\n        \"StringEquals\": {\n          \"aws:SourceAccount\": \"ACCOUNT_ID\"\n        }\n      }\n    }\n  ]\n}"
+         ]
+        ]
+       ],
        "Add an S3 event notification for object creation that targets the queue, limited to the CloudTrail prefix.",
-       "Create an IAM identity with the permissions in the access request. Our engineer will confirm which authentication type the current feed form supports.",
+       [
+        "Create an IAM identity with the permissions below. Our engineer will confirm which authentication type the current feed form supports.",
+        [
+         [
+          "p",
+          "Attach this permissions policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": [\n        \"arn:aws:s3:::BUCKET_NAME/*\"\n      ]\n    },\n    {\n      \"Sid\": \"ReadQueue\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\"\n      ],\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\"\n    },\n    {\n      \"Sid\": \"DecryptLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"arn:aws:kms:REGION:ACCOUNT_ID:key/KEY_ID\"\n    }\n  ]\n}"
+         ],
+         [
+          "p",
+          "Remove the `DecryptLogs` statement if the bucket is not encrypted with your own KMS key."
+         ],
+         [
+          "p",
+          "The SecOps feed form shows the full list for the authentication type chosen. Add any action it names that is missing here."
+         ]
+        ]
+       ],
        "Send the bucket name, region, queue ARN and role details through the agreed secure channel."
       ]
      ]
@@ -424,9 +559,37 @@
       [
        "Confirm an organization or account trail exists, covers all regions, and records management events. Create one if not.",
        "Confirm the trail delivers to an S3 bucket. Record its name, region and KMS key.",
-       "Create an SQS queue in the same region, with an access policy that lets the bucket publish to it.",
+       [
+        "Create an SQS queue in the same region, with an access policy that lets the bucket send messages to it.",
+        [
+         [
+          "p",
+          "Use this queue access policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"s3.amazonaws.com\"\n      },\n      \"Action\": \"sqs:SendMessage\",\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\",\n      \"Condition\": {\n        \"ArnLike\": {\n          \"aws:SourceArn\": \"arn:aws:s3:::BUCKET_NAME\"\n        },\n        \"StringEquals\": {\n          \"aws:SourceAccount\": \"ACCOUNT_ID\"\n        }\n      }\n    }\n  ]\n}"
+         ]
+        ]
+       ],
        "Add an S3 event notification for object creation that targets the queue, limited to the CloudTrail prefix.",
-       "Create an IAM role with the permissions in the access request, trusted by the account or instance that runs the Splunk add-on.",
+       [
+        "Create an IAM role with the permissions below, trusted by the account or instance that runs the Splunk add-on.",
+        [
+         [
+          "p",
+          "Attach this permissions policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:ListBucket\"\n      ],\n      \"Resource\": [\n        \"arn:aws:s3:::BUCKET_NAME/*\",\n        \"arn:aws:s3:::BUCKET_NAME\"\n      ]\n    },\n    {\n      \"Sid\": \"ReadQueue\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\",\n        \"sqs:ChangeMessageVisibility\",\n        \"sqs:GetQueueAttributes\"\n      ],\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\"\n    },\n    {\n      \"Sid\": \"DecryptLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"arn:aws:kms:REGION:ACCOUNT_ID:key/KEY_ID\"\n    }\n  ]\n}"
+         ],
+         [
+          "p",
+          "Remove the `DecryptLogs` statement if the bucket is not encrypted with your own KMS key."
+         ]
+        ]
+       ],
        "Send the bucket name, region, queue ARN and role details through the agreed secure channel."
       ]
      ]
@@ -437,9 +600,37 @@
       [
        "Confirm an organization or account trail exists, covers all regions, and records management events. Create one if not.",
        "Confirm the trail delivers to an S3 bucket. Record its name, region and KMS key.",
-       "Create an SQS queue in the same region, with an access policy that lets the bucket publish to it.",
+       [
+        "Create an SQS queue in the same region, with an access policy that lets the bucket send messages to it.",
+        [
+         [
+          "p",
+          "Use this queue access policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"s3.amazonaws.com\"\n      },\n      \"Action\": \"sqs:SendMessage\",\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\",\n      \"Condition\": {\n        \"ArnLike\": {\n          \"aws:SourceArn\": \"arn:aws:s3:::BUCKET_NAME\"\n        },\n        \"StringEquals\": {\n          \"aws:SourceAccount\": \"ACCOUNT_ID\"\n        }\n      }\n    }\n  ]\n}"
+         ]
+        ]
+       ],
        "Add an S3 event notification for object creation that targets the queue, limited to the CloudTrail prefix.",
-       "Create an IAM role with the permissions in the access request. Use the OpenID Connect trust settings our engineer copies from the Sentinel connector page.",
+       [
+        "Create an IAM role with the permissions below. Use the OpenID Connect trust settings our engineer copies from the Sentinel connector page.",
+        [
+         [
+          "p",
+          "Attach this permissions policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:ListBucket\"\n      ],\n      \"Resource\": [\n        \"arn:aws:s3:::BUCKET_NAME/*\",\n        \"arn:aws:s3:::BUCKET_NAME\"\n      ]\n    },\n    {\n      \"Sid\": \"ReadQueue\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\",\n        \"sqs:ChangeMessageVisibility\",\n        \"sqs:GetQueueAttributes\"\n      ],\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\"\n    },\n    {\n      \"Sid\": \"DecryptLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"arn:aws:kms:REGION:ACCOUNT_ID:key/KEY_ID\"\n    }\n  ]\n}"
+         ],
+         [
+          "p",
+          "Remove the `DecryptLogs` statement if the bucket is not encrypted with your own KMS key."
+         ]
+        ]
+       ],
        "Send the bucket name, region, queue ARN and role details through the agreed secure channel."
       ]
      ]
@@ -504,7 +695,19 @@
       "ol",
       [
        "Confirm GuardDuty has a delegated administrator account that receives findings from all member accounts and regions in scope.",
-       "In that account, create an IAM role with the permissions in the access request.",
+       [
+        "In that account, create an IAM role with the permissions below.",
+        [
+         [
+          "p",
+          "Attach this permissions policy:"
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadGuardDutyFindings\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"guardduty:ListDetectors\",\n        \"guardduty:ListFindings\",\n        \"guardduty:GetFindings\"\n      ],\n      \"Resource\": \"*\"\n    }\n  ]\n}"
+         ]
+        ]
+       ],
        "Use the trust principal and external ID our engineer provides.",
        "Send the role ARN, regions and detector IDs through the agreed secure channel."
       ]
@@ -516,8 +719,40 @@
       [
        "Confirm GuardDuty has a delegated administrator account that receives findings from all member accounts and regions in scope.",
        "In each region, open **GuardDuty > Settings > Findings export options** and configure export to an S3 bucket. A KMS key is required.",
-       "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
-       "Create an IAM identity with the permissions in the access request.",
+       [
+        "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
+        [
+         [
+          "p",
+          "Use this queue access policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"s3.amazonaws.com\"\n      },\n      \"Action\": \"sqs:SendMessage\",\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\",\n      \"Condition\": {\n        \"ArnLike\": {\n          \"aws:SourceArn\": \"arn:aws:s3:::BUCKET_NAME\"\n        },\n        \"StringEquals\": {\n          \"aws:SourceAccount\": \"ACCOUNT_ID\"\n        }\n      }\n    }\n  ]\n}"
+         ]
+        ]
+       ],
+       [
+        "Create an IAM identity with the permissions below.",
+        [
+         [
+          "p",
+          "Attach this permissions policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": [\n        \"arn:aws:s3:::BUCKET_NAME/*\"\n      ]\n    },\n    {\n      \"Sid\": \"ReadQueue\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\"\n      ],\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\"\n    },\n    {\n      \"Sid\": \"DecryptLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"arn:aws:kms:REGION:ACCOUNT_ID:key/KEY_ID\"\n    }\n  ]\n}"
+         ],
+         [
+          "p",
+          "Remove the `DecryptLogs` statement if the bucket is not encrypted with your own KMS key."
+         ],
+         [
+          "p",
+          "The SecOps feed form shows the full list for the authentication type chosen. Add any action it names that is missing here."
+         ]
+        ]
+       ],
        "Send the bucket, region, queue ARN and credential through the agreed secure channel."
       ]
      ]
@@ -528,8 +763,36 @@
       [
        "Confirm GuardDuty has a delegated administrator account that receives findings from all member accounts and regions in scope.",
        "In each region, open **GuardDuty > Settings > Findings export options** and configure export to an S3 bucket. A KMS key is required.",
-       "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
-       "Create an IAM role with the permissions in the access request, trusted by the account or instance that runs the Splunk add-on.",
+       [
+        "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
+        [
+         [
+          "p",
+          "Use this queue access policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"s3.amazonaws.com\"\n      },\n      \"Action\": \"sqs:SendMessage\",\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\",\n      \"Condition\": {\n        \"ArnLike\": {\n          \"aws:SourceArn\": \"arn:aws:s3:::BUCKET_NAME\"\n        },\n        \"StringEquals\": {\n          \"aws:SourceAccount\": \"ACCOUNT_ID\"\n        }\n      }\n    }\n  ]\n}"
+         ]
+        ]
+       ],
+       [
+        "Create an IAM role with the permissions below, trusted by the account or instance that runs the Splunk add-on.",
+        [
+         [
+          "p",
+          "Attach this permissions policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:ListBucket\"\n      ],\n      \"Resource\": [\n        \"arn:aws:s3:::BUCKET_NAME/*\",\n        \"arn:aws:s3:::BUCKET_NAME\"\n      ]\n    },\n    {\n      \"Sid\": \"ReadQueue\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\",\n        \"sqs:ChangeMessageVisibility\",\n        \"sqs:GetQueueAttributes\"\n      ],\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\"\n    },\n    {\n      \"Sid\": \"DecryptLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"arn:aws:kms:REGION:ACCOUNT_ID:key/KEY_ID\"\n    }\n  ]\n}"
+         ],
+         [
+          "p",
+          "Remove the `DecryptLogs` statement if the bucket is not encrypted with your own KMS key."
+         ]
+        ]
+       ],
        "Send the bucket, region, queue ARN and credential through the agreed secure channel."
       ]
      ]
@@ -540,8 +803,36 @@
       [
        "Confirm GuardDuty has a delegated administrator account that receives findings from all member accounts and regions in scope.",
        "In each region, open **GuardDuty > Settings > Findings export options** and configure export to an S3 bucket. A KMS key is required.",
-       "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
-       "Create an IAM role with the permissions in the access request. Use the OpenID Connect trust settings our engineer copies from the Sentinel connector page.",
+       [
+        "Create an SQS queue and an S3 event notification for new objects in the findings prefix.",
+        [
+         [
+          "p",
+          "Use this queue access policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"s3.amazonaws.com\"\n      },\n      \"Action\": \"sqs:SendMessage\",\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\",\n      \"Condition\": {\n        \"ArnLike\": {\n          \"aws:SourceArn\": \"arn:aws:s3:::BUCKET_NAME\"\n        },\n        \"StringEquals\": {\n          \"aws:SourceAccount\": \"ACCOUNT_ID\"\n        }\n      }\n    }\n  ]\n}"
+         ]
+        ]
+       ],
+       [
+        "Create an IAM role with the permissions below. Use the OpenID Connect trust settings our engineer copies from the Sentinel connector page.",
+        [
+         [
+          "p",
+          "Attach this permissions policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:ListBucket\"\n      ],\n      \"Resource\": [\n        \"arn:aws:s3:::BUCKET_NAME/*\",\n        \"arn:aws:s3:::BUCKET_NAME\"\n      ]\n    },\n    {\n      \"Sid\": \"ReadQueue\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\",\n        \"sqs:ChangeMessageVisibility\",\n        \"sqs:GetQueueAttributes\"\n      ],\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\"\n    },\n    {\n      \"Sid\": \"DecryptLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"arn:aws:kms:REGION:ACCOUNT_ID:key/KEY_ID\"\n    }\n  ]\n}"
+         ],
+         [
+          "p",
+          "Remove the `DecryptLogs` statement if the bucket is not encrypted with your own KMS key."
+         ]
+        ]
+       ],
        "Send the bucket, region, queue ARN and credential through the agreed secure channel."
       ]
      ]
@@ -599,8 +890,36 @@
        "Choose the VPCs in scope. Flow logs can be large, so start with production and internet-facing networks.",
        "In the VPC console, create a flow log for all traffic with an S3 destination and a 10-minute interval unless agreed otherwise.",
        "Use the log format our engineer provides.",
-       "Create an SQS queue in the same region and an S3 event notification for the flow log prefix.",
-       "Create an IAM role with the permissions in the access request.",
+       [
+        "Create an SQS queue in the same region and an S3 event notification for the flow log prefix.",
+        [
+         [
+          "p",
+          "Use this queue access policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"Service\": \"s3.amazonaws.com\"\n      },\n      \"Action\": \"sqs:SendMessage\",\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\",\n      \"Condition\": {\n        \"ArnLike\": {\n          \"aws:SourceArn\": \"arn:aws:s3:::BUCKET_NAME\"\n        },\n        \"StringEquals\": {\n          \"aws:SourceAccount\": \"ACCOUNT_ID\"\n        }\n      }\n    }\n  ]\n}"
+         ]
+        ]
+       ],
+       [
+        "Create an IAM role with the permissions below.",
+        [
+         [
+          "p",
+          "Attach this permissions policy. Replace the values in capital letters."
+         ],
+         [
+          "c",
+          "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ReadLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:ListBucket\"\n      ],\n      \"Resource\": [\n        \"arn:aws:s3:::BUCKET_NAME/*\",\n        \"arn:aws:s3:::BUCKET_NAME\"\n      ]\n    },\n    {\n      \"Sid\": \"ReadQueue\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\",\n        \"sqs:ChangeMessageVisibility\",\n        \"sqs:GetQueueAttributes\"\n      ],\n      \"Resource\": \"arn:aws:sqs:REGION:ACCOUNT_ID:QUEUE_NAME\"\n    },\n    {\n      \"Sid\": \"DecryptLogs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"arn:aws:kms:REGION:ACCOUNT_ID:key/KEY_ID\"\n    }\n  ]\n}"
+         ],
+         [
+          "p",
+          "Remove the `DecryptLogs` statement if the bucket is not encrypted with your own KMS key."
+         ]
+        ]
+       ],
        "Send the bucket, region, queue and role details through the agreed secure channel."
       ]
      ]
@@ -812,7 +1131,10 @@
      [
       "ol",
       [
-       "Create an Event Hubs namespace and event hub for this integration, with a consumer group and a Listen-only policy. Add a storage account for checkpoints.",
+       [
+        "Create an Event Hubs namespace and event hub for this integration, with a consumer group and a shared access policy that has **Listen** only. Leave Send and Manage off. Add a storage account for checkpoints.",
+        []
+       ],
        "In **Monitor > Activity log > Export Activity Logs**, add a diagnostic setting for each subscription. Select all agreed categories and send them to the event hub.",
        "For network flows, configure **virtual network flow logs** in Network Watcher. Azure no longer allows new NSG flow logs.",
        "If NSG flow logs already exist, plan their migration. Azure retires them on September 30, 2027.",
@@ -844,7 +1166,10 @@
      [
       "ol",
       [
-       "Create an Event Hubs namespace and event hub for this integration, with a consumer group and a Listen-only policy. Add a storage account for checkpoints.",
+       [
+        "Create an Event Hubs namespace and event hub for this integration, with a consumer group and a shared access policy that has **Listen** only. Leave Send and Manage off. Add a storage account for checkpoints.",
+        []
+       ],
        "In **Monitor > Activity log > Export Activity Logs**, add a diagnostic setting for each subscription. Select all agreed categories and send them to the event hub.",
        "For network flows, configure **virtual network flow logs** in Network Watcher. Azure no longer allows new NSG flow logs.",
        "If NSG flow logs already exist, plan their migration. Azure retires them on September 30, 2027.",
@@ -1061,7 +1386,35 @@
       [
        "In Exchange Online PowerShell, run `Get-AdminAuditLogConfig | FL UnifiedAuditLogIngestionEnabled`. It must return True.",
        "In the Entra admin center, open **App registrations > New registration**. Name it `SIEM-{{siem}}-M365`, single tenant.",
-       "Open **API permissions > Add a permission > Office 365 Management APIs > Application permissions**. Add the permissions listed in the access request.",
+       [
+        "Open **API permissions > Add a permission > Office 365 Management APIs > Application permissions**. Select each permission below, then **Add permissions**. The same list is in the [[access|Access and credentials request]].",
+        [
+         [
+          "t",
+          [
+           "Permission",
+           "What it allows",
+           "Needed"
+          ],
+          [
+           [
+            "ActivityFeed.Read",
+            "Read audit activity for Exchange, SharePoint, Teams and Entra ID",
+            "Yes"
+           ],
+           [
+            "ActivityFeed.ReadDlp",
+            "Read data loss prevention events, which can include sensitive content",
+            "Only if DLP events are in scope"
+           ]
+          ]
+         ],
+         [
+          "p",
+          "Both are **Application** permissions, not Delegated. They need admin consent in the next step."
+         ]
+        ]
+       ],
        "Select **Grant admin consent**.",
        "Create a client secret, using the shortest lifetime your rotation process can support. Record the expiry date.",
        "Send the tenant ID, client ID and secret through the agreed secure channel."
@@ -1346,7 +1699,36 @@
        "In the Falcon console, open **Support and resources > Falcon data replicator** and create a feed for this project.",
        "Choose the event types with our engineer before enabling it, because this choice sets most of the daily volume.",
        "Copy the bucket name, SQS URL, client ID and secret when they are shown.",
-       "Create a separate API client with read access only, for detections.",
+       [
+        "Create a separate API client for detections, with only the scopes below.",
+        [
+         [
+          "t",
+          [
+           "API scope",
+           "Access",
+           "Needed"
+          ],
+          [
+           [
+            "Alerts",
+            "Read",
+            "Yes"
+           ],
+           [
+            "Event streams",
+            "Read",
+            "Only if our engineer confirms streaming is used"
+           ],
+           [
+            "Hosts",
+            "Read",
+            "Only if device details are in scope"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Send all values through the agreed secure channel."
       ]
      ]
@@ -1421,7 +1803,66 @@
        "Create an Event Hubs namespace and event hub used only for this integration, plus a storage account for checkpoints.",
        "Add a consumer group named `xsiam` and a shared access policy with Listen only.",
        "In the Microsoft Defender portal, open **Settings > Microsoft Defender XDR > Streaming API** and add a setting that sends to the event hub.",
-       "Select the device event tables agreed with our engineer.",
+       [
+        "Select the event tables agreed for this project. This is a suggested starting point.",
+        [
+         [
+          "t",
+          [
+           "Table",
+           "What it records",
+           "Suggestion"
+          ],
+          [
+           [
+            "AlertInfo, AlertEvidence",
+            "Defender alerts and related evidence",
+            "Include"
+           ],
+           [
+            "DeviceProcessEvents",
+            "Programs that start",
+            "Include"
+           ],
+           [
+            "DeviceLogonEvents",
+            "Sign-ins to devices",
+            "Include"
+           ],
+           [
+            "DeviceNetworkEvents",
+            "Network connections",
+            "Include, high volume"
+           ],
+           [
+            "DeviceFileEvents",
+            "Files created, changed or deleted",
+            "Include, high volume"
+           ],
+           [
+            "DeviceRegistryEvents",
+            "Registry changes",
+            "Include"
+           ],
+           [
+            "DeviceEvents",
+            "Other security events",
+            "Include"
+           ],
+           [
+            "DeviceInfo, DeviceNetworkInfo",
+            "Device details",
+            "Include"
+           ],
+           [
+            "DeviceImageLoadEvents",
+            "Loaded libraries",
+            "Leave out at first, very high volume"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Allow the XSIAM addresses for your region if the event hub or storage account has a firewall.",
        "Send the connection strings and consumer group through the agreed secure channel."
       ]
@@ -1437,7 +1878,66 @@
       [
        "Create a storage account used only for this integration.",
        "In the Microsoft Defender portal, open **Settings > Microsoft Defender XDR > Streaming API** and add a setting that sends to the storage account.",
-       "Select the device event tables agreed with our engineer. Each table gets its own container.",
+       [
+        "Select the event tables agreed for this project. This is a suggested starting point. Each table gets its own container.",
+        [
+         [
+          "t",
+          [
+           "Table",
+           "What it records",
+           "Suggestion"
+          ],
+          [
+           [
+            "AlertInfo, AlertEvidence",
+            "Defender alerts and related evidence",
+            "Include"
+           ],
+           [
+            "DeviceProcessEvents",
+            "Programs that start",
+            "Include"
+           ],
+           [
+            "DeviceLogonEvents",
+            "Sign-ins to devices",
+            "Include"
+           ],
+           [
+            "DeviceNetworkEvents",
+            "Network connections",
+            "Include, high volume"
+           ],
+           [
+            "DeviceFileEvents",
+            "Files created, changed or deleted",
+            "Include, high volume"
+           ],
+           [
+            "DeviceRegistryEvents",
+            "Registry changes",
+            "Include"
+           ],
+           [
+            "DeviceEvents",
+            "Other security events",
+            "Include"
+           ],
+           [
+            "DeviceInfo, DeviceNetworkInfo",
+            "Device details",
+            "Include"
+           ],
+           [
+            "DeviceImageLoadEvents",
+            "Loaded libraries",
+            "Leave out at first, very high volume"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Set a lifecycle rule that deletes exported files after seven days, unless you need them longer.",
        "Create a read-only credential for the containers and record its expiry date.",
        "Allow the Google addresses our engineer provides if the storage account has a firewall.",
@@ -1452,7 +1952,66 @@
        "Create an Event Hubs namespace and event hub used only for this integration.",
        "Add a consumer group named `splunk` and a shared access policy with Listen only.",
        "In the Microsoft Defender portal, open **Settings > Microsoft Defender XDR > Streaming API** and add a setting that sends to the event hub.",
-       "Select the device event tables agreed with our engineer.",
+       [
+        "Select the event tables agreed for this project. This is a suggested starting point.",
+        [
+         [
+          "t",
+          [
+           "Table",
+           "What it records",
+           "Suggestion"
+          ],
+          [
+           [
+            "AlertInfo, AlertEvidence",
+            "Defender alerts and related evidence",
+            "Include"
+           ],
+           [
+            "DeviceProcessEvents",
+            "Programs that start",
+            "Include"
+           ],
+           [
+            "DeviceLogonEvents",
+            "Sign-ins to devices",
+            "Include"
+           ],
+           [
+            "DeviceNetworkEvents",
+            "Network connections",
+            "Include, high volume"
+           ],
+           [
+            "DeviceFileEvents",
+            "Files created, changed or deleted",
+            "Include, high volume"
+           ],
+           [
+            "DeviceRegistryEvents",
+            "Registry changes",
+            "Include"
+           ],
+           [
+            "DeviceEvents",
+            "Other security events",
+            "Include"
+           ],
+           [
+            "DeviceInfo, DeviceNetworkInfo",
+            "Device details",
+            "Include"
+           ],
+           [
+            "DeviceImageLoadEvents",
+            "Loaded libraries",
+            "Leave out at first, very high volume"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Allow the Splunk collector address if the event hub has a firewall.",
        "Send the connection strings and consumer group through the agreed secure channel."
       ]
@@ -2184,7 +2743,32 @@
       "ol",
       [
        "In the Duo Admin Panel, open **Applications > Protect an Application** and add **Admin API**. This needs an Owner.",
-       "Select only **Grant read log**. Add **Grant read information** if user details are in scope.",
+       [
+        "Select only the permissions below.",
+        [
+         [
+          "t",
+          [
+           "Admin API permission",
+           "Needed"
+          ],
+          [
+           [
+            "Grant read log",
+            "Yes"
+           ],
+           [
+            "Grant read information",
+            "Only if user details are in scope"
+           ],
+           [
+            "Any write permission",
+            "No. Leave these off."
+           ]
+          ]
+         ]
+        ]
+       ],
        "Copy the integration key, secret key and API host name.",
        "Restrict the application to our collector addresses if your plan supports it.",
        "Send the values through the agreed secure channel."
@@ -2475,7 +3059,35 @@
       [
        "Confirm the tenant has an Entra ID P1 or P2 license, which sign-in log access through the API needs.",
        "In the Entra admin center, open **App registrations > New registration**. Name it `SIEM-{{siem}}-Entra`, single tenant.",
-       "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Add the permissions listed in the access request.",
+       [
+        "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Select each permission below, then **Add permissions**. The same list is in the [[access|Access and credentials request]].",
+        [
+         [
+          "t",
+          [
+           "Permission",
+           "What it allows",
+           "Needed"
+          ],
+          [
+           [
+            "AuditLog.Read.All",
+            "Read sign-in and audit logs",
+            "Yes"
+           ],
+           [
+            "Directory.Read.All",
+            "Read user, group and app names, which the sign-in log API needs",
+            "Yes"
+           ]
+          ]
+         ],
+         [
+          "p",
+          "All of these are **Application** permissions, not Delegated. They need admin consent in the next step."
+         ]
+        ]
+       ],
        "Select **Grant admin consent**.",
        "Create a client secret and record its expiry date.",
        "Send the tenant ID, client ID and secret through the agreed secure channel."
@@ -2492,7 +3104,40 @@
       [
        "Confirm the tenant has an Entra ID P1 or P2 license, which sign-in log access through the API needs.",
        "In the Entra admin center, open **App registrations > New registration**. Name it `SIEM-{{siem}}-Entra`, single tenant.",
-       "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Add the permissions listed in the access request.",
+       [
+        "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Select each permission below, then **Add permissions**. The same list is in the [[access|Access and credentials request]].",
+        [
+         [
+          "t",
+          [
+           "Permission",
+           "What it allows",
+           "Needed"
+          ],
+          [
+           [
+            "AuditLog.Read.All",
+            "Read sign-in and audit logs",
+            "Yes"
+           ],
+           [
+            "Directory.Read.All",
+            "Read user, group and app names, which the sign-in log API needs",
+            "Yes"
+           ],
+           [
+            "SecurityEvents.Read.All",
+            "Read security events, which Google’s guide lists for this feed",
+            "Yes"
+           ]
+          ]
+         ],
+         [
+          "p",
+          "All of these are **Application** permissions, not Delegated. They need admin consent in the next step."
+         ]
+        ]
+       ],
        "Select **Grant admin consent**.",
        "Create a client secret and record its expiry date.",
        "Send the tenant ID, client ID and secret through the agreed secure channel."
@@ -2505,7 +3150,35 @@
       [
        "Confirm the tenant has an Entra ID P1 or P2 license, which sign-in log access through the API needs.",
        "In the Entra admin center, open **App registrations > New registration**. Name it `SIEM-{{siem}}-Entra`, single tenant.",
-       "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Add the permissions listed in the access request.",
+       [
+        "Open **API permissions > Add a permission > Microsoft Graph > Application permissions**. Select each permission below, then **Add permissions**. The same list is in the [[access|Access and credentials request]].",
+        [
+         [
+          "t",
+          [
+           "Permission",
+           "What it allows",
+           "Needed"
+          ],
+          [
+           [
+            "AuditLog.Read.All",
+            "Read sign-in and audit logs",
+            "Yes"
+           ],
+           [
+            "Directory.Read.All",
+            "Read user, group and app names, which the sign-in log API needs",
+            "Yes"
+           ]
+          ]
+         ],
+         [
+          "p",
+          "All of these are **Application** permissions, not Delegated. They need admin consent in the next step."
+         ]
+        ]
+       ],
        "Select **Grant admin consent**.",
        "Create a client secret and record its expiry date.",
        "Send the tenant ID, client ID and secret through the agreed secure channel."
@@ -3472,7 +4145,28 @@
        "Wait for our engineer to send the receiving URL and key through the secure channel.",
        "In Cloudflare, open **Logs > Logpush** for the zone and create a job with an HTTP destination.",
        "Enter the URL, with the key as the `Authorization` header.",
-       "Select HTTP requests and Firewall events, with the fields our engineer lists.",
+       [
+        "Select HTTP requests and Firewall events, with at least the fields below.",
+        [
+         [
+          "t",
+          [
+           "Log type",
+           "Fields"
+          ],
+          [
+           [
+            "HTTP requests",
+            "EdgeStartTimestamp, RayID, ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestURI, ClientRequestUserAgent, EdgeResponseStatus, SecurityAction, SecurityRuleID"
+           ],
+           [
+            "Firewall events",
+            "Datetime, RayID, Action, Source, RuleID, ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestPath, ClientRequestUserAgent"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Save, then repeat for each zone in scope."
       ]
      ]
@@ -3489,7 +4183,28 @@
        "Grant Cloudflare’s Logpush service account, shown in the Logpush setup, write access to that bucket only.",
        "In Cloudflare, open **Logs > Logpush** for the zone and create a job that sends to the bucket.",
        "Complete the ownership check that Cloudflare writes to the bucket.",
-       "Select HTTP requests and Firewall events, with the fields our engineer lists.",
+       [
+        "Select HTTP requests and Firewall events, with at least the fields below.",
+        [
+         [
+          "t",
+          [
+           "Log type",
+           "Fields"
+          ],
+          [
+           [
+            "HTTP requests",
+            "EdgeStartTimestamp, RayID, ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestURI, ClientRequestUserAgent, EdgeResponseStatus, SecurityAction, SecurityRuleID"
+           ],
+           [
+            "Firewall events",
+            "Datetime, RayID, Action, Source, RuleID, ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestPath, ClientRequestUserAgent"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Grant the Google SecOps service account our engineer provides read access to the bucket.",
        "Repeat for each zone in scope."
       ]
@@ -3506,7 +4221,28 @@
        "Wait for our engineer to send the HEC address and token through the agreed secure channel.",
        "In Cloudflare, open **Logs > Logpush** for the zone and create a job with the Splunk destination.",
        "Enter the HEC address, token and sourcetype we provide.",
-       "Select HTTP requests and Firewall events, with the fields our engineer lists.",
+       [
+        "Select HTTP requests and Firewall events, with at least the fields below.",
+        [
+         [
+          "t",
+          [
+           "Log type",
+           "Fields"
+          ],
+          [
+           [
+            "HTTP requests",
+            "EdgeStartTimestamp, RayID, ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestURI, ClientRequestUserAgent, EdgeResponseStatus, SecurityAction, SecurityRuleID"
+           ],
+           [
+            "Firewall events",
+            "Datetime, RayID, Action, Source, RuleID, ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestPath, ClientRequestUserAgent"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Repeat for each zone in scope."
       ]
      ]
@@ -3522,7 +4258,28 @@
        "Create an Azure storage account and container used only for these logs, with a lifecycle rule that deletes files after seven days.",
        "In Cloudflare, open **Logs > Logpush** for the zone and create a job with the Azure Blob destination.",
        "Complete the ownership check that Cloudflare writes to the container.",
-       "Select HTTP requests and Firewall events, with the fields our engineer lists.",
+       [
+        "Select HTTP requests and Firewall events, with at least the fields below.",
+        [
+         [
+          "t",
+          [
+           "Log type",
+           "Fields"
+          ],
+          [
+           [
+            "HTTP requests",
+            "EdgeStartTimestamp, RayID, ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestURI, ClientRequestUserAgent, EdgeResponseStatus, SecurityAction, SecurityRuleID"
+           ],
+           [
+            "Firewall events",
+            "Datetime, RayID, Action, Source, RuleID, ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestPath, ClientRequestUserAgent"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Repeat for each zone in scope."
       ]
      ]
@@ -3797,7 +4554,44 @@
       [
        "In the Netskope tenant, open **Settings > Tools > REST API v2**.",
        "Create a token with an expiry date.",
-       "Add read access to the alert and event endpoints our engineer lists.",
+       [
+        "Add **Read** access to the endpoints below.",
+        [
+         [
+          "t",
+          [
+           "Endpoint group",
+           "Needed"
+          ],
+          [
+           [
+            "/api/v2/events/dataexport/events/alert",
+            "Yes"
+           ],
+           [
+            "/api/v2/events/dataexport/events/application",
+            "Yes"
+           ],
+           [
+            "/api/v2/events/dataexport/events/audit",
+            "Yes"
+           ],
+           [
+            "/api/v2/events/dataexport/events/page",
+            "If web activity is in scope, high volume"
+           ],
+           [
+            "/api/v2/events/dataexport/events/network",
+            "If private access is in scope"
+           ],
+           [
+            "/api/v2/events/dataexport/events/incident",
+            "If DLP incidents are in scope"
+           ]
+          ]
+         ]
+        ]
+       ],
        "Copy the token when it is shown and note your tenant address.",
        "Send both through the agreed secure channel."
       ]

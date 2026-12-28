@@ -1,7 +1,9 @@
 // SIEM onboarding kit. Page, import and events.
 /* ---------- render ---------- */
-const bold=s=>fmt(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
-const html=b=>b.map(([k,a,r])=>k=='s'?`<ol class="steps" start="${+a}">${r.map(([t,x])=>`<li><p>${bold(t)}</p>${html(x)}</li>`).join('')}</ol>`:k=='h'?`<h2>${bold(a)}</h2>`:k=='p'?`<p>${bold(a)}</p>`:k=='n'?`<p class="note">${bold(a)}</p>`:k=='c'?`<pre><code>${E(a)}</code></pre>`:k=='t'?`<div class="scroll"><table><thead><tr>${a.map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<${k}>${a.map(x=>`<li>${bold(x)}</li>`).join('')}</${k}>`).join('');
+// [[document id|label]] becomes a link to another document on this page.
+const LINK=/\[\[([\w-]+)\|([^\]|]+)\]\]/g,links=h=>h.replace(LINK,(_,i,t)=>D.some(d=>d.id==i)?`<a href="#docs" data-go="${i}">${t}</a>`:t);
+const bold=s=>links(fmt(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>'));
+const html=b=>b.map(([k,a,r])=>k=='s'?`<ol class="steps" start="${+a}">${r.map(([t,x])=>`<li><p>${bold(t)}</p>${html(x)}</li>`).join('')}</ol>`:k=='h'?`<h2>${bold(a)}</h2>`:k=='p'?`<p>${bold(a)}</p>`:k=='n'?`<p class="note">${bold(a)}</p>`:k=='c'?`<pre><code>${E(a)}</code></pre>`:k=='t'?`<div class="scroll"><table><thead><tr>${a.map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${r.map(q=>`<tr>${q.map(x=>`<td>${links(E(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<${k}>${a.map(x=>`<li>${bold(x)}</li>`).join('')}</${k}>`).join('');
 const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
 const dkey=d=>S.vendor+'|'+d.id,sig=d=>hash(JSON.stringify([d.t,d.b,S.client]));
 const okd=d=>S.ok[dkey(d)]?.h==sig(d)?S.ok[dkey(d)]:null;
@@ -62,7 +64,10 @@ $('sow-file').onchange=async e=>{const f=e.target.files[0],m=$('sow-msg');e.targ
 $('b-imp').onclick=()=>$('paste').classList.toggle('on');
 $('imp-file').onchange=async e=>{const f=e.target.files[0];if(f)await imp(await f.arrayBuffer(),f.name);e.target.value=''};
 $('b-paste').onclick=()=>imp($('imp-text').value);
-$('nav').onclick=e=>{const b=e.target.closest('[data-d]');if(b){cur=b.dataset.d;docs();$('docs').scrollIntoView()}};$('pick').onchange=e=>{cur=e.target.value;docs()};
+$('nav').onclick=e=>{const b=e.target.closest('[data-d]');if(b){from=null;$('b-back').hidden=true;cur=b.dataset.d;docs();$('docs').scrollIntoView()}};$('pick').onchange=e=>{from=null;$('b-back').hidden=true;cur=e.target.value;docs()};
+let from=null;const go=i=>{cur=i;docs();$('b-back').hidden=!from;if(from)$('b-back').textContent='Back to '+(D.find(d=>d.id==from)?.t||'previous document');$('docs').scrollIntoView()};
+$('paper').onclick=e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();from=cur;go(a.dataset.go)};
+$('b-back').onclick=()=>{const i=from;from=null;go(i)};
 $('b-ok').onclick=()=>{const d=D.find(d=>d.id==cur);if(okd(d))delete S.ok[dkey(d)];else{if(!S.reviewer.trim()){say('Enter the reviewing engineer at the top first.');$('f-reviewer').focus();return}S.ok[dkey(d)]={h:sig(d),by:S.reviewer.trim(),on:today()}}say('');docs()};
 $('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('paper').innerText);say('Copied.')}catch(e){say('Copy was blocked. Select the text and copy it.')}};
 $('b-one').onclick=e=>run(e.target,async()=>{const d=D.find(d=>d.id==cur);await offer({filename:(INT.has(d.id)?'INTERNAL ':'')+clean(full(d))+(okd(d)?'':' DRAFT')+'.docx',data:await one(d)})});
