@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-on-color.png">
+  <img src="brand/logo-wide.png" alt="Cyber Warrior Studios" height="110">
+</picture>
+
 # SIEM onboarding kit
 
 Import a statement of work, pick a SIEM, and get the project documents as Word files.
@@ -71,9 +76,71 @@ The **SOW findings** section lists every problem found in the SOW. Set a status,
 
 Answers are saved with the client folder. They do not edit the original SOW file.
 
+## Change the branding
+
+Everything that carries your brand is in the `brand` folder: the company name, logos and colors. The page, Word documents, cover pages and architecture diagram all read from it. You do not need to edit any code.
+
+### Option 1: use the Branding panel
+
+1. Open the kit and select **Branding** at the bottom of the page.
+2. Enter the company name and legal name.
+3. Choose the main color and the text color, or type their codes.
+4. Choose the three logo files. PNG and SVG work best.
+5. Check the page, and download one Word document to see the result.
+6. Select **Download brand files** and unzip `brand.zip`.
+7. In this repository, choose **Add file > Upload files**, drag in the whole `brand` folder, and commit. The new files replace the old ones.
+8. Wait a few minutes, then reload the page with Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
+
+The panel is a preview. Other people see the change only after you upload the files.
+
+### Option 2: replace the files by hand
+
+Replace these files in `brand`, keeping the same names:
+
+| File | Used on | Best shape |
+|---|---|---|
+| `logo-on-color.png` | Top of the page, on the main color | White or light, transparent background, at least 400 pixels tall |
+| `logo-wide.png` | Word headers, document preview, architecture diagram, this README | Wide, about 3 to 1, readable on white, at least 1,000 pixels wide |
+| `logo-tall.png` | Word cover pages, page footer | Square or tall, readable on white, at least 800 pixels tall |
+| `icon.png` | Browser tab | Square, 256 by 256 pixels |
+
+If you have only one logo, use it for both `logo-wide.png` and `logo-tall.png`. If a file is missing, that spot is left empty, and covers use the wide logo.
+
+Then edit `brand/brand.json`:
+
+```json
+{
+  "company": "Your Company",
+  "legalName": "Your Company Inc.",
+  "kitName": "SIEM onboarding kit",
+  "colors": {
+    "primary": "#00417A",
+    "secondary": "#4B4B4B"
+  }
+}
+```
+
+Keep the `logos` and `documents` parts of the file as they are, unless you want to change them.
+
+| Setting | What it changes |
+|---|---|
+| `primary` | Page header, buttons, links, document headings, table headers, diagram lines and the cover page |
+| `secondary` | Secondary text and smaller headings |
+| `documents.font` | The Word font, such as `Calibri` or `Arial`. The reader needs it installed. |
+| `documents.coverPages` | Which documents get a cover. Use `[]` for none. Names include `plan`, `arch`, `gap`, `rules`, `logging`, `playbooks`, `runbook`, `milestone` and `signoff`. |
+
+Use six-character color codes, such as `#00417A`. Your brand guide lists them, sometimes as HEX. The kit works out the lighter tints, dark mode and text color for you. If a color is too light to read as text on white, it uses a darker shade for headings and links.
+
+### After a rebrand
+
+- Update the logo description at the top of this README, where it says `alt="Cyber Warrior Studios"`.
+- Open each saved client and save it again. Documents already in client folders keep the old branding until you do.
+- Vendor logos in `logos` are separate and do not change.
+- To save to a different GitHub account by default, change line 3 of `js/github.js`.
+
 ## Add the SIEM logos
 
-The architecture diagram shows the SIEM’s logo in the center. Vendor logos are trademarks, so they are not included, and the product name appears until you add one. Save each official file in `logos/` using the names in `logos/README.md`. To try a logo in your own browser only, open **Architecture** and select **Choose logo**.
+The architecture diagram shows the SIEM’s logo in the center. Vendor logos are trademarks, so they are not included, and the product name appears until you add one. Save each official file in `logos/` using the names in `logos/README.md`. To try a logo in your own browser only, open **Architecture** and select **Choose SIEM logo**.
 
 ## SOW formats the import can read
 
@@ -95,6 +162,8 @@ Import `sample/demo-sow.docx`. The client is invented, and the SOW contains deli
 
 | File | Holds |
 |---|---|
+| `brand/` | Company name, logos and colors |
+| `js/brand.js` | Applies the branding to the page and documents |
 | `data/sources.json` | Log sources: matching keywords, client steps, permissions, and the label in each SIEM |
 | `data/vendors.json` | SIEM names, deployment choices and SOW wording |
 | `data/guidance.json` | Detection rules, health alarms, log areas, playbooks, logging practices and references |

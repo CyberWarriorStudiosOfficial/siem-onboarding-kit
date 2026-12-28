@@ -12,7 +12,7 @@ function pickRules(n){const rk=rankRules(),used=new Set(),o=(S.sow?.ruleEx||[]).
 const srcNames=r=>[...new Set(r.need.flat())].flatMap(m=>inScope(m).map(x=>x.name||M[m].n));
 const lacks=r=>r.need.filter(g=>!haveAny(g)).map(g=>g.slice(0,3).map(m=>M[m].n).join(' or ')+(g.length>3?' or similar':'')).join('; plus ');
 const techs=r=>!r.tech.length?'See ATT&CK for ICS':r.tech.map(t=>`${t} ${GD.techniques[t].name}`).join('; ');
-function areaState(a){if(Array.isArray(a.mods)){if(!a.mods.length)return['Ask the client',''];const r=a.mods.flatMap(inScope);return r.length?['Covered',r.map(x=>x.name||M[x.mod].n).join(', ')]:['Gap','']}
+function areaState(a){if(Array.isArray(a.mods)){if(!a.mods.length)return['Ask the client',''];const r=a.mods.flatMap(inScope);return r.length?['Covered',r.map(x=>x.name||M[x.mod].n).join(', ')]:[a.fix=='ASK'?'Ask the client':'Gap','']}
  const w=inScope('win');if(a.mods=='DC'){const d=w.filter(isDC);return d.length?['Covered',d.map(x=>x.name).join(', ')]:w.length?['Confirm','Confirm that '+w.map(x=>x.name).join(', ')+' includes every domain controller']:['Gap','']}
  if(a.mods=='WIN'){const d=w.filter(r=>!isDC(r));return d.length?['Covered',d.map(x=>x.name).join(', ')]:haveAny(['crowd','mde','s1'])?['Partial','Endpoint tool only. No Windows event logs from other servers']:['Gap','']}
  return haveAny(['crowd','mde','s1'])?['Confirm','Confirm the endpoint tool is installed on Macs']:['Ask the client','']}

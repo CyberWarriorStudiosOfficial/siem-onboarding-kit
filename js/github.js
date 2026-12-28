@@ -28,7 +28,7 @@ const GH=(()=>{
   busy=true;ui();try{tell('Checking the repository…');repo=await check(repo.owner.login,repo.name);await load(DX);await loadLogo(S.vendor);const h=await head(),d=dir(),pj=d+'/project.json',there=h.files.get(pj);
    if(there&&there!==base&&!force){tell('This client folder already has a saved project that is not the one open here.');$('gh-conflict').hidden=false;return}
    const old=there?(await readJson(there)).files||{}:{},files={},tree=[],todo=[];
-   D.forEach((x,i)=>{const n=fname(x,i),k=hash(sig(x)+status(x)+S.project);files[n]=k;if(old[n]!==k||!h.files.has(d+'/'+n))todo.push([n,()=>word(x)])});
+   D.forEach((x,i)=>{const n=fname(x,i),k=hash(sig(x)+status(x)+S.project+brandKey());files[n]=k;if(old[n]!==k||!h.files.has(d+'/'+n))todo.push([n,()=>word(x)])});
    if(sowFile&&savedSow!==sowFile){todo.push(['00 SOW original.docx',async()=>sowFile.blob])}
    if(old['00 SOW original.docx']||sowFile)files['00 SOW original.docx']=1;
    let done=0;const up=async blob=>(await call(`${R()}/git/blobs`,'POST',{content:await b64(blob),encoding:'base64'})).sha,put=(p,sha)=>tree.push({path:d+'/'+p,mode:'100644',type:'blob',sha}),q=[...todo];

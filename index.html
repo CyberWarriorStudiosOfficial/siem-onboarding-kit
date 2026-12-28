@@ -4,8 +4,8 @@
 <title>SIEM onboarding kit</title>
 <meta name="claude:search" content="A document generator for SIEM professional services. Import a statement of work, pick Google SecOps, Palo Alto Cortex XSIAM, Splunk or Microsoft Sentinel, and get a SOW review, architecture diagram, gap assessment, detection and playbook recommendations, project plan, step-by-step client log source instructions, build guides and sign-offs as Word files. Covers 82 log sources. Blue setup band, editable table, document reader.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="css/app.css"></head><body>
-<header id="top" class="band"><div class="in"><h1>SIEM onboarding kit</h1><p>Import the SOW, choose the SIEM, check the log sources, then download the documents. It opens with an invented demo project.</p>
+<link rel="icon" href="brand/icon.png"><link rel="stylesheet" href="css/app.css"></head><body>
+<header id="top" class="band"><div class="in"><div class="mast"><div id="kit-mark"></div><div><div id="kit-co" hidden></div><h1 id="kit-name">SIEM onboarding kit</h1><p>Import the SOW, choose the SIEM, check the log sources, then download the documents. It opens with an invented demo project.</p></div></div>
 <div class="row" style="margin-top:18px"><button id="b-sow">Import a SOW</button><button id="b-reset">Load the demo SOW</button><input type="file" id="sow-file" accept=".docx" hidden aria-label="SOW Word file"><span id="sow-msg" class="sm" role="status"></span></div>
 <div class="f">
 <label class="big">SIEM vendor<select id="f-vendor"></select></label>
@@ -29,9 +29,15 @@
 <section id="find" class="band"><div class="in"><h2>SOW findings</h2><p>Answer each finding here. Applying a value or choosing <b>Agreed</b> updates the documents straight away, and agreed answers are collected in an <b>Agreed SOW changes</b> document. <span id="find-n" role="status"></span></p><div id="find-list"></div></div></section>
 <section id="docs" class="band"><div class="in"><div class="row sp"><h2>Documents</h2><div class="row"><button id="b-copy">Copy text</button><button id="b-one" hidden>Download Word</button><button id="b-all" class="go" hidden>Download all</button></div></div>
 <div id="msg" class="sm" role="status"></div><select id="pick" aria-label="Document"></select>
-<div class="g"><nav id="nav" aria-label="Documents"></nav><div><div class="row sp" style="margin-bottom:12px"><span id="rev" class="sm"></span><button id="b-back" hidden></button><button id="b-logo" hidden>Choose logo</button><input type="file" id="logo-file" accept=".png,.svg,.jpg,.jpeg,.webp" hidden aria-label="SIEM logo file"><button id="b-ok"></button></div><article id="paper"></article></div></div></div></section>
-<footer class="band"><div class="in row sp"><span>Drafts only. An engineer must review every document before a client uses it. Entries are kept in this browser until you clear them.</span><button id="b-clear">Clear this browser</button></div></footer>
+<div class="g"><nav id="nav" aria-label="Documents"></nav><div><div class="row sp" style="margin-bottom:12px"><span id="rev" class="sm"></span><button id="b-back" hidden></button><button id="b-logo" hidden>Choose SIEM logo</button><input type="file" id="logo-file" accept=".png,.svg,.jpg,.jpeg,.webp" hidden aria-label="SIEM logo file"><button id="b-ok"></button></div><article id="paper"></article></div></div></div></section>
+<section id="brand" class="band" hidden><div class="in"><h2>Branding</h2><p>Try your company’s logos and colors here. The preview lasts until you reload the page. To keep it, download the files and upload them to the <code>brand</code> folder in your GitHub repository.</p>
+<div class="f"><label>Company name<input id="br-co"></label><label>Legal name, for document footers<input id="br-legal"></label>
+<label>Main color<span class="row nw"><input type="color" id="br-p" aria-label="Main color picker"><input id="br-ph" maxlength="7" spellcheck="false" aria-label="Main color code"></span></label><label>Text and gray color<span class="row nw"><input type="color" id="br-s" aria-label="Second color picker"><input id="br-sh" maxlength="7" spellcheck="false" aria-label="Second color code"></span></label>
+<label>Logo for colored backgrounds, usually white<input type="file" id="br-onColor" accept=".png,.svg,.jpg,.jpeg,.webp"></label><label>Wide logo, for document headers<input type="file" id="br-wide" accept=".png,.svg,.jpg,.jpeg,.webp"></label><label>Tall logo, for covers and the page footer<input type="file" id="br-tall" accept=".png,.svg,.jpg,.jpeg,.webp"></label></div>
+<div class="row" style="margin-top:16px"><button class="go" id="br-get">Download brand files</button><span id="br-msg" class="sm" role="status"></span></div></div></section>
+<footer class="band"><div class="in row sp"><div id="foot-mark"></div><span><b id="foot-co"></b>Drafts only. An engineer must review every document before a client uses it. Entries are kept in this browser until you clear them.</span><div class="row"><button id="b-brand" aria-expanded="false" aria-controls="brand">Branding</button><button id="b-clear">Clear this browser</button></div></div></footer>
 <script src="js/core.js"></script>
+<script src="js/brand.js"></script>
 <script src="js/packs.js"></script>
 <script src="js/sow.js"></script>
 <script src="js/arch.js"></script>

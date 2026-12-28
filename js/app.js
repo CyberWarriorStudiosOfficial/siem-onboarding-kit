@@ -13,7 +13,7 @@ const G=['Plan','Recommendations','Client requests',LSI,'Build guides','Acceptan
 function docs(){D=build();if(!D.some(d=>d.id==cur))cur=D[0].id;const d=D.find(d=>d.id==cur),gs=G.filter(g=>D.some(d=>d.g==g));
  $('nav').innerHTML=gs.map(g=>`<h3>${g}</h3>`+D.filter(d=>d.g==g).map(d=>`<button data-d="${d.id}" aria-current="${d.id==cur}">${E(d.t)}<span class="t">${okd(d)?'Reviewed':''}</span></button>`).join('')).join('');
  $('pick').innerHTML=gs.map(g=>`<optgroup label="${g}">`+D.filter(d=>d.g==g).map(d=>`<option value="${d.id}"${d.id==cur?' selected':''}>${E(d.t)}</option>`).join('')+'</optgroup>').join('');
- $('paper').innerHTML=`<h1>${E(full(d))}</h1><p class="mut">${E(S.client)} · ${E(S.project)} · ${E(V[S.vendor].name)}</p>`+html(d.b);
+ $('paper').innerHTML=(MARK.wide?`<div class="ph">${markImg('wide',46,BRAND.company)}</div>`:'')+`<h1>${E(full(d))}</h1><p class="mut">${E(S.client)} · ${E(S.project)} · ${E(V[S.vendor].name)}</p>`+html(d.b);
  $('rev').textContent=INT.has(d.id)&&!okd(d)?'Internal document. Do not send it to the client.':status(d);$('b-logo').hidden=d.id!='arch';$('b-ok').textContent=okd(d)?'Undo review':'Mark reviewed';
  const g=gaps();$('gaps').innerHTML=g.length?`<h3>${plural(g.length,'item')} to resolve before sending</h3><ul>${g.map(x=>`<li><b>${x[0]}.</b> ${E(x[1])}</li>`).join('')}</ul>`:'<h3>No gaps found</h3>';save()}
 const how=r=>M[r.mod]?M[r.mod].how?.[S.vendor]||KIND[kind(r)]:'Engineer review';
@@ -78,4 +78,4 @@ if(window.claude?.use)window.claude.use('downloads').then(d=>{if(d){dl=d;$('b-on
 const start=x=>{let s=x?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}const old=s&&s.v!=2&&s.client=='Example Client Co.'&&s.project=='SIEM-2027-001';S=s?.rows&&!old?s:sample();if(x?.cur)cur=x.cur;all()};
 window.claude?.hot?.snapshot?.(()=>({S,cur}));
 
-loadData().then(()=>{$('f-vendor').innerHTML=Object.entries(V).map(([k,v])=>`<option value="${k}">${E(v.name)}</option>`).join('');GH.init();const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data)}).catch(e=>{$('sow-msg').textContent='The data files did not load ('+e.message+'). Open this page from a web address, not from a file on your computer.'});
+Promise.all([loadData(),loadBrand()]).then(()=>{brandPanel();$('f-vendor').innerHTML=Object.entries(V).map(([k,v])=>`<option value="${k}">${E(v.name)}</option>`).join('');GH.init();const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data)}).catch(e=>{$('sow-msg').textContent='The data files did not load ('+e.message+'). Open this page from a web address, not from a file on your computer.'});

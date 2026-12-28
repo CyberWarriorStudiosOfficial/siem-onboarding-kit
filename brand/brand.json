@@ -1,0 +1,19 @@
+{
+  "company": "Cyber Warrior Studios",
+  "legalName": "Cyber Warrior Studios LLC",
+  "kitName": "SIEM onboarding kit",
+  "colors": {
+    "primary": "#00417A",
+    "secondary": "#4B4B4B"
+  },
+  "logos": {
+    "onColor": "logo-on-color.png",
+    "wide": "logo-wide.png",
+    "tall": "logo-tall.png",
+    "icon": "icon.png"
+  },
+  "documents": {
+    "font": "Calibri",
+    "coverPages": ["plan", "arch", "gap", "runbook"]
+  }
+}
